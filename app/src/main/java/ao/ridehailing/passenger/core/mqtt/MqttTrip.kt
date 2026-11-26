@@ -2,6 +2,7 @@ package ao.ridehailing.passenger.core.mqtt
 
 import ao.ridehailing.passenger.core.model.RideSnapshot
 import ao.ridehailing.passenger.core.storage.TokenStore
+import ao.ridehailing.passenger.feature.ride.RideSync
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -19,14 +20,21 @@ class MqttRideHail @Inject constructor(
         val city = mqtt.publish(PassengerTopics.cityRideRequests(), body, MqttQos.AT_LEAST_ONCE)
         return own || city
     }
+
+    override suspend fun cancelled(rideId: String) {
+        if (rideId.isBlank()) return
+        mqtt.publish(PassengerTopics.state(rideId), cancelBody(rideId), MqttQos.AT_LEAST_ONCE)
+    }
 }
 
 @Singleton
 class MqttPaymentNotice @Inject constructor(
     private val mqtt: MqttConnectionManager,
+    private val rides: RideSync,
 ) : PaymentNotice {
     override suspend fun paid(rideId: String, method: String, amountKz: Long) {
         if (rideId.isBlank()) return
+        rides.passengerConfirmed(rideId)
         mqtt.publish(PassengerTopics.payment(rideId), paymentBody(rideId, method, amountKz), MqttQos.AT_LEAST_ONCE)
     }
 }

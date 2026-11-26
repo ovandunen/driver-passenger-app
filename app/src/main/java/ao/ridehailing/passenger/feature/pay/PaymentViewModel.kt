@@ -28,6 +28,7 @@ data class PayUi(
     val balanceLabel: String = "Kz 0",
     val error: String? = null,
     val confirmed: Boolean = false,
+    val settledByPassenger: Boolean = false,
     val needsCvv: Boolean = false,
     val dispute: Boolean = false,
     val noShow: Boolean = false,
@@ -91,7 +92,7 @@ class PaymentViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = pay.charge(rideId, card, UUID.randomUUID().toString())) {
                 is NetworkResult.Success -> {
-                    setState(currentState.copy(confirmed = true, error = null, method = "CARD"))
+                    setState(currentState.copy(confirmed = true, settledByPassenger = true, error = null, method = "CARD"))
                     notice.paid(rideId, "CARD", currentState.amountKz)
                 }
                 is NetworkResult.Failure -> setState(currentState.copy(error = Copy.CardDeclined, confirmed = false))
@@ -103,7 +104,7 @@ class PaymentViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = pay.confirmCash(rideId, UUID.randomUUID().toString())) {
                 is NetworkResult.Success -> {
-                    setState(currentState.copy(confirmed = true, method = "CASH"))
+                    setState(currentState.copy(confirmed = true, settledByPassenger = true, method = "CASH"))
                     notice.paid(rideId, "CASH", currentState.amountKz)
                 }
                 is NetworkResult.Failure -> setState(currentState.copy(error = result.message))
@@ -120,7 +121,7 @@ class PaymentViewModel @Inject constructor(
             setState(currentState.copy(method = "WALLET", error = "Saldo insuficiente", confirmed = false, balanceLabel = "Kz ${wallet.balance()}"))
             return
         }
-        setState(currentState.copy(method = "WALLET", confirmed = true, error = null, paymentStatus = "PAID", balanceLabel = "Kz ${wallet.balance()}"))
+        setState(currentState.copy(method = "WALLET", confirmed = true, settledByPassenger = true, error = null, paymentStatus = "PAID", balanceLabel = "Kz ${wallet.balance()}"))
         viewModelScope.launch { notice.paid(rideId, "WALLET", currentState.amountKz) }
     }
 

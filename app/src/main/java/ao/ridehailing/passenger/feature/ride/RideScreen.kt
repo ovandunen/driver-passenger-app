@@ -39,6 +39,7 @@ private enum class RideOverlay { None, Chat, Call, Sos }
 fun RideScreen(
     onPay: (rideId: String, amount: Long, method: String) -> Unit,
     onHome: () -> Unit,
+    onDone: (rideId: String, amount: Long) -> Unit,
     request: RideRequestViewModel = hiltViewModel(),
     assigned: DriverAssignedViewModel = hiltViewModel(),
     tracking: TrackingViewModel = hiltViewModel(),
@@ -73,11 +74,19 @@ fun RideScreen(
             arrived.onArrived(driverCard.plate, current.snapshot.arrivedAtMs ?: System.currentTimeMillis(), System.currentTimeMillis())
         }
     }
-    LaunchedEffect(state.phase, state.rideId, state.fareKz, state.method) {
-        if (state.phase == RidePhase.COMPLETED) {
-            onPay(state.rideId.orEmpty(), state.fareKz, state.method)
+    LaunchedEffect(state.phase, state.rideId, state.fareKz, state.method, notice) {
+        val id = state.rideId.orEmpty()
+        val current = notice
+        val exit = RideNotices.confirmExit(id, current)
+        val sameRide = current == null || current.snapshot.id == id || id.isBlank()
+        when {
+            state.phase == RidePhase.CANCELLED -> onHome()
+            current != null && current.snapshot.id == id && current.snapshot.phase == RidePhase.CANCELLED -> onHome()
+            exit == ConfirmExit.Rate && current?.snapshot?.id == id && !sync.passengerAlreadyConfirmed(id) -> onDone(id, state.fareKz)
+            exit == ConfirmExit.Leave -> Unit
+            sameRide && RideNotices.promptsPay(state.phase) && !sync.passengerAlreadyConfirmed(id) -> onPay(id, state.fareKz, state.method)
+            state.phase == RidePhase.RATED -> onDone(id, state.fareKz)
         }
-        if (state.phase == RidePhase.CANCELLED) onHome()
     }
     val rideId = state.rideId
     val markerId = driver.id.ifBlank { "driver" }

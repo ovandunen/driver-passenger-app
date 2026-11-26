@@ -7,6 +7,7 @@ import ao.ridehailing.passenger.core.data.MockRides
 import ao.ridehailing.passenger.core.data.PilotData
 import ao.ridehailing.passenger.core.mqtt.RideHail
 import ao.ridehailing.passenger.core.data.TripDraft
+import ao.ridehailing.passenger.core.model.DriverCard
 import ao.ridehailing.passenger.core.model.RidePhase
 import ao.ridehailing.passenger.vmTest
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -66,6 +67,27 @@ class RideRequestViewModelTest {
     }
 
     @Test
+    fun cancelBeforeArrivalNotifiesTheDriver() = vmTest {
+        val cancelled = mutableListOf<String>()
+        val world = FakeWorld()
+        val draft = TripDraft().also { it.destination = PilotData.talatona }
+        val model = RideRequestViewModel(MockRides(world), draft, Clock { 1_000_000L }, object : RideHail {
+            override suspend fun announced(snapshot: ao.ridehailing.passenger.core.model.RideSnapshot) = true
+            override suspend fun cancelled(rideId: String) {
+                cancelled += rideId
+            }
+        }, quietSync())
+        model.request()
+        advanceUntilIdle()
+        val id = model.state.value.rideId!!
+        model.apply(sample(world).copy(id = id, phase = RidePhase.EN_ROUTE))
+        model.cancel()
+        advanceUntilIdle()
+        assertEquals(RidePhase.CANCELLED, model.state.value.phase)
+        assertEquals(listOf(id), cancelled)
+    }
+
+    @Test
     fun cancelAfterMatchIsFree() = vmTest {
         val harness = rideHarness()
         harness.model.request()
@@ -113,6 +135,57 @@ class RideRequestViewModelTest {
         harness.model.cancel()
         advanceUntilIdle()
         assertEquals(RidePhase.IN_TRIP, harness.world.ride?.phase)
+    }
+
+    @Test
+    fun rideProceedsWhenDriverIsNotValidated() = vmTest {
+        val harness = rideHarness()
+        harness.model.request()
+        advanceUntilIdle()
+        val id = harness.model.state.value.rideId!!
+        val driver = DriverCard(
+            id = "D-OPEN",
+            name = "Motorista",
+            rating = 0.0,
+            make = "",
+            model = "",
+            color = "",
+            plate = "",
+            maskedPhone = "",
+            nif = null,
+        )
+        assertFalse(driverIdentified(driver))
+        for (phase in listOf(RidePhase.EN_ROUTE, RidePhase.ARRIVED, RidePhase.IN_TRIP)) {
+            harness.model.apply(sample(harness.world).copy(id = id, phase = phase, driver = driver))
+            assertEquals(phase, harness.model.state.value.phase)
+        }
+        assertEquals(id, harness.model.state.value.rideId)
+    }
+
+    @Test
+    fun confirmedRideDoesNotReturnWhenANewDestinationIsChosen() = vmTest {
+        val sync = quietSync()
+        val draft = TripDraft().also { it.destination = PilotData.talatona }
+        val model = RideRequestViewModel(MockRides(FakeWorld()), draft, Clock { 1_000_000L }, RideHail.None, sync)
+        model.request()
+        advanceUntilIdle()
+        val paidRide = model.state.value.rideId!!
+        model.apply(sample(FakeWorld()).copy(id = paidRide, phase = RidePhase.COMPLETED))
+        assertEquals(RidePhase.COMPLETED, model.state.value.phase)
+        sync.passengerConfirmed(paidRide)
+        advanceUntilIdle()
+        assertEquals(RidePhase.IDLE, model.state.value.phase)
+        assertEquals(null, model.state.value.rideId)
+        draft.destination = PilotData.aeroporto
+        draft.armRequest = true
+        model.prepare()
+        advanceUntilIdle()
+        assertEquals(RidePhase.REQUESTED, model.state.value.phase)
+        assertTrue(model.state.value.rideId != paidRide)
+        val nextRide = model.state.value.rideId
+        model.apply(sample(FakeWorld()).copy(id = paidRide, phase = RidePhase.COMPLETED))
+        assertEquals(RidePhase.REQUESTED, model.state.value.phase)
+        assertEquals(nextRide, model.state.value.rideId)
     }
 
 }

@@ -3,6 +3,7 @@ package ao.ridehailing.passenger.feature.chat
 import ao.ridehailing.passenger.MemoryMirror
 import ao.ridehailing.passenger.core.data.FakeWorld
 import ao.ridehailing.passenger.core.data.MockChat
+import ao.ridehailing.passenger.core.data.chatBody
 import ao.ridehailing.passenger.core.model.ChatLine
 import ao.ridehailing.passenger.core.model.RidePhase
 import ao.ridehailing.passenger.core.mqtt.MqttConfig
@@ -23,6 +24,14 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ChatViewModelTest {
+    @Test
+    fun chatBodyNamesThePassenger() {
+        val body = chatBody("m-1", "Olá", "text", 10L)
+        assertTrue(body.contains("\"type\":\"chat.message\""))
+        assertTrue(body.contains("\"senderRole\":\"passenger\""))
+        assertTrue(body.contains("\"text\":\"Olá\""))
+    }
+
     @Test
     fun sendsTextQuickMessageAndImage() = vmTest {
         val world = FakeWorld()

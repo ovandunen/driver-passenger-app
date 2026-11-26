@@ -46,14 +46,18 @@ class RideRequestViewModel @Inject constructor(
     private val draft: TripDraft,
     private val clock: Clock,
     private val hail: RideHail,
-    sync: RideSync,
+    private val sync: RideSync,
 ) : BaseViewModel<RequestUi>(RequestUi()) {
     init {
         viewModelScope.launch {
+            sync.passengerConfirmedRides.collect { ids ->
+                val id = currentState.rideId
+                if (id != null && id in ids) releasePaidRide()
+            }
+        }
+        viewModelScope.launch {
             sync.ride.collect { notice ->
                 val snapshot = notice?.snapshot ?: return@collect
-                val currentId = currentState.rideId
-                if (currentId != null && currentId != snapshot.id) return@collect
                 apply(snapshot)
             }
         }
@@ -61,6 +65,7 @@ class RideRequestViewModel @Inject constructor(
 
     fun prepare() {
         val destination = draft.destination ?: return
+        if (draft.armRequest) releaseIfFinished()
         viewModelScope.launch {
             when (val quote = rides.estimate(draft.pickup, destination)) {
                 is NetworkResult.Success -> setState(
@@ -93,6 +98,7 @@ class RideRequestViewModel @Inject constructor(
 
     fun request() {
         val destination = draft.destination ?: return
+        releaseIfFinished()
         viewModelScope.launch { send(destination) }
     }
 
@@ -121,20 +127,32 @@ class RideRequestViewModel @Inject constructor(
     fun cancel() {
         val id = currentState.rideId ?: return
         if (!currentState.cancelVisible) return
+        val phase = currentState.phase
         viewModelScope.launch {
             when (val result = rides.cancel(id, clock.now())) {
-                is NetworkResult.Success -> apply(result.value)
-                is NetworkResult.Failure -> if (currentState.phase == RidePhase.REQUESTED) {
-                setState(currentState.copy(phase = RidePhase.CANCELLED, searching = false, cancelVisible = false, feeKz = 0))
-            } else {
-                setState(currentState.copy(error = result.message))
-            }
+                is NetworkResult.Success -> {
+                    hail.cancelled(id)
+                    apply(result.value)
+                }
+                is NetworkResult.Failure -> if (CancelPolicy.visible(phase)) {
+                    hail.cancelled(id)
+                    setState(currentState.copy(phase = RidePhase.CANCELLED, searching = false, cancelVisible = false, feeKz = 0, error = null))
+                } else {
+                    setState(currentState.copy(error = result.message))
+                }
             }
         }
     }
 
     fun apply(snapshot: RideSnapshot) {
-        if (!RideProgress.follows(currentState.phase, snapshot.phase)) return
+        if (snapshot.id.isNotBlank() && sync.passengerAlreadyConfirmed(snapshot.id) && RideNotices.rideClosed(snapshot.phase)) {
+            if (currentState.rideId == snapshot.id) releasePaidRide()
+            return
+        }
+        val currentId = currentState.rideId
+        val switched = !currentId.isNullOrBlank() && snapshot.id.isNotBlank() && currentId != snapshot.id
+        if (switched && !RideNotices.rideClosed(currentState.phase)) return
+        if (!switched && !RideProgress.follows(currentState.phase, snapshot.phase)) return
         val keepPickup = snapshot.pickup.label.isBlank() && snapshot.pickup.lat == 0.0 && snapshot.pickup.lng == 0.0
         val keepDestination = snapshot.destination.label.isBlank() && snapshot.destination.lat == 0.0 && snapshot.destination.lng == 0.0
         setState(
@@ -152,6 +170,24 @@ class RideRequestViewModel @Inject constructor(
                 pickupLng = if (keepPickup) currentState.pickupLng else snapshot.pickup.lng,
                 destinationLat = if (keepDestination) currentState.destinationLat else snapshot.destination.lat,
                 destinationLng = if (keepDestination) currentState.destinationLng else snapshot.destination.lng,
+            ),
+        )
+    }
+
+    private fun releaseIfFinished() {
+        val id = currentState.rideId
+        val paid = id != null && sync.passengerAlreadyConfirmed(id)
+        if (paid || RideNotices.rideClosed(currentState.phase)) releasePaidRide()
+    }
+
+    private fun releasePaidRide() {
+        setState(
+            currentState.copy(
+                phase = RidePhase.IDLE,
+                rideId = null,
+                searching = false,
+                cancelVisible = false,
+                feeKz = 0,
             ),
         )
     }

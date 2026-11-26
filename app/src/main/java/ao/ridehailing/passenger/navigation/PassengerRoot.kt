@@ -64,6 +64,7 @@ fun PassengerRoot(nav: NavHostController = rememberNavController()) {
             RideScreen(
                 onPay = { id, amount, method -> nav.navigate("pay/$id/$amount/$method") },
                 onHome = { nav.popBackStack(Routes.Home, false) },
+                onDone = { id, amount -> finishRide(nav, id, amount) },
             )
         }
         composable(
@@ -78,7 +79,8 @@ fun PassengerRoot(nav: NavHostController = rememberNavController()) {
                 rideId = entry.arguments?.getString("rideId").orEmpty(),
                 amountKz = entry.arguments?.getLong("amount") ?: 0L,
                 method = entry.arguments?.getString("method") ?: "CASH",
-                onRate = { id, amount -> nav.navigate("rate/$id/$amount") },
+                onRate = { id, amount -> finishRide(nav, id, amount) },
+                onHome = { nav.popBackStack(Routes.Home, false) },
                 onMethods = { nav.navigate(Routes.Methods) },
             )
         }
@@ -117,5 +119,12 @@ fun PassengerRoot(nav: NavHostController = rememberNavController()) {
         composable(Routes.Catalogue, arguments = listOf(navArgument("service") { type = NavType.StringType })) { entry ->
             MarketplaceScreen(service = entry.arguments?.getString("service").orEmpty(), onBack = { nav.popBackStack() })
         }
+    }
+}
+
+private fun finishRide(nav: NavHostController, rideId: String, amount: Long) {
+    nav.navigate("rate/$rideId/$amount") {
+        popUpTo(Routes.Ride) { inclusive = true }
+        launchSingleTop = true
     }
 }

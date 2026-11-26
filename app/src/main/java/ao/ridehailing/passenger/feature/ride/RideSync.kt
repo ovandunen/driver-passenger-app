@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,9 +21,18 @@ class RideSync @Inject constructor(
     private val rides = MutableStateFlow<RideNotice?>(null)
     private val payments = MutableStateFlow<String?>(null)
     private val calls = MutableStateFlow("")
+    private val confirmedByPassenger = MutableStateFlow<Set<String>>(emptySet())
     val ride: StateFlow<RideNotice?> = rides.asStateFlow()
     val payment: StateFlow<String?> = payments.asStateFlow()
     val incomingRide: StateFlow<String> = calls.asStateFlow()
+    val passengerConfirmedRides: StateFlow<Set<String>> = confirmedByPassenger.asStateFlow()
+
+    fun passengerConfirmed(rideId: String) {
+        if (rideId.isBlank()) return
+        confirmedByPassenger.update { it + rideId }
+    }
+
+    fun passengerAlreadyConfirmed(rideId: String): Boolean = rideId in confirmedByPassenger.value
 
     init {
         scope.launch {
@@ -34,6 +44,7 @@ class RideSync @Inject constructor(
                     if (rideId.isNotBlank() && !rideId.contains("+")) calls.value = rideId
                 }
                 val notice = RideNotices.parse(message.body) ?: return@collect
+                if (RideNotices.reopensPay(rides.value, notice)) return@collect
                 if (notice.paymentStatus != null) {
                     payments.value = notice.paymentStatus
                 }
@@ -44,8 +55,10 @@ class RideSync @Inject constructor(
 }
 
 @HiltViewModel
-class RideSyncViewModel @Inject constructor(sync: RideSync) : ViewModel() {
+class RideSyncViewModel @Inject constructor(private val sync: RideSync) : ViewModel() {
     val ride: StateFlow<RideNotice?> = sync.ride
     val payment: StateFlow<String?> = sync.payment
     val incomingRide: StateFlow<String> = sync.incomingRide
+
+    fun passengerAlreadyConfirmed(rideId: String): Boolean = sync.passengerAlreadyConfirmed(rideId)
 }

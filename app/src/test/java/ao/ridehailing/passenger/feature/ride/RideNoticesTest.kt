@@ -1,6 +1,7 @@
 package ao.ridehailing.passenger.feature.ride
 
 import ao.ridehailing.passenger.core.model.RidePhase
+import ao.ridehailing.passenger.core.mqtt.paymentBody
 import ao.ridehailing.passenger.core.ride.RideProgress
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -52,8 +53,63 @@ class RideNoticesTest {
         assertEquals("Dev Car  ·  · LD-0000-XX", keptVehicle("Dev Car  ·  · LD-0000-XX", arrival?.snapshot?.driver))
         val paid = RideNotices.parse("""{"type":"ride.payment","messageId":"p","payload":{"rideId":"R-100","status":"CONFIRMED","method":"VISA","amountAoa":4500}}""")
         assertEquals("CONFIRMED", paid!!.paymentStatus)
-        assertEquals(RidePhase.COMPLETED, paid.snapshot.phase)
+        assertEquals(RidePhase.RATED, paid.snapshot.phase)
+        assertFalse(RideNotices.promptsPay(paid.snapshot.phase))
         assertTrue(RideProgress.follows(RidePhase.IN_TRIP, RidePhase.COMPLETED))
+        assertTrue(RideProgress.follows(RidePhase.COMPLETED, RidePhase.RATED))
+        assertFalse(RideProgress.follows(RidePhase.RATED, RidePhase.COMPLETED))
         assertFalse(RideProgress.follows(RidePhase.IN_TRIP, RidePhase.BOARDING))
     }
+
+    @Test
+    fun passengerConfirmMarksTheRidePaid() {
+        val notice = RideNotices.parse(paymentBody("R-100", "CASH", 4_500))
+        assertEquals("CONFIRMED", notice!!.paymentStatus)
+        assertEquals(RidePhase.RATED, notice.snapshot.phase)
+        assertFalse(RideNotices.promptsPay(notice.snapshot.phase))
+        assertEquals(ConfirmExit.Rate, RideNotices.confirmExit("R-100", notice))
+    }
+
+    @Test
+    fun driverConfirmationDoesNotReopenPayment() {
+        val messages = listOf(
+            state("at_destination"),
+            state("payment_pending"),
+            """{"type":"ride.payment","messageId":"raw","payload":{"rideId":"R-100","method":"CASH","amountAoa":4500}}""",
+            """{"type":"ride.payment","messageId":"pay","payload":{"rideId":"R-100","status":"CONFIRMED","method":"CASH","amountAoa":4500}}""",
+            state("completed"),
+            """{"type":"ride.payment.cash_received","messageId":"cash","payload":{"rideId":"R-100","driverId":"D-1","passengerId":"P-1","fare":"4500.00"}}""",
+            state("payment_pending"),
+            state("at_destination"),
+            """{"type":"ride.payment","messageId":"again","payload":{"rideId":"R-100","method":"CASH","amountAoa":4500}}""",
+        )
+        var current: RideNotice? = null
+        val accepted = mutableListOf<RidePhase>()
+        for (json in messages) {
+            val notice = RideNotices.parse(json) ?: continue
+            if (RideNotices.reopensPay(current, notice)) continue
+            val phase = current?.snapshot?.phase
+            if (phase != null && !RideProgress.follows(phase, notice.snapshot.phase)) continue
+            current = notice
+            accepted += notice.snapshot.phase
+        }
+        assertEquals(
+            listOf(
+                RidePhase.COMPLETED,
+                RidePhase.COMPLETED,
+                RidePhase.COMPLETED,
+                RidePhase.RATED,
+                RidePhase.RATED,
+                RidePhase.RATED,
+            ),
+            accepted,
+        )
+        assertEquals(RidePhase.RATED, current!!.snapshot.phase)
+        assertEquals("CONFIRMED", current.paymentStatus)
+        assertEquals(3, accepted.count { RideNotices.promptsPay(it) })
+        assertTrue(accepted.drop(3).none { RideNotices.promptsPay(it) })
+    }
+
+    private fun state(wire: String) =
+        """{"type":"ride.state","messageId":"R-100-$wire","payload":{"rideId":"R-100","state":"$wire","driverId":"D-1"}}"""
 }

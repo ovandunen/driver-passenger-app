@@ -5,6 +5,8 @@ import ao.ridehailing.passenger.core.model.RideSnapshot
 interface RideHail {
     suspend fun announced(snapshot: RideSnapshot): Boolean
 
+    suspend fun cancelled(rideId: String) = Unit
+
     object None : RideHail {
         override suspend fun announced(snapshot: RideSnapshot) = true
     }
@@ -26,11 +28,14 @@ fun hailBody(passengerId: String, snapshot: RideSnapshot): String {
     return """{"type":"ride.request","messageId":${quote(snapshot.id)},"payload":{"rideId":${quote(snapshot.id)},"passengerId":${quote(passengerId)},"paymentMethod":${quote(snapshot.paymentMethod)},"fareAoa":${snapshot.fareMaxKz},"pickup":{"lat":${pickup.lat},"lng":${pickup.lng},"address":${quote(pickup.label)}},"destination":{"lat":${destination.lat},"lng":${destination.lng},"address":${quote(destination.label)}}}}"""
 }
 
+fun cancelBody(rideId: String): String =
+    """{"type":"ride.state","messageId":${quote("$rideId-cancelled")},"payload":{"rideId":${quote(rideId)},"state":"cancelled","who":"passenger"}}"""
+
 fun paymentBody(rideId: String, method: String, amountKz: Long): String {
     val wire = when (method) {
         "MULTICAIXA" -> "REFERENCE"
         "CARD" -> "VISA"
         else -> "CASH"
     }
-    return """{"type":"ride.payment","messageId":${quote("$rideId-$wire")},"payload":{"rideId":${quote(rideId)},"method":${quote(wire)},"amountAoa":$amountKz}}"""
+    return """{"type":"ride.payment","messageId":${quote("$rideId-$wire")},"payload":{"rideId":${quote(rideId)},"status":"CONFIRMED","method":${quote(wire)},"amountAoa":$amountKz}}"""
 }

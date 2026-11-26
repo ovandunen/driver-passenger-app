@@ -20,8 +20,9 @@ object RideProgress {
         RidePhase.ARRIVED -> 4
         RidePhase.BOARDING -> 5
         RidePhase.IN_TRIP -> 6
-        RidePhase.COMPLETED, RidePhase.RATED, RidePhase.PAYMENT_DISPUTE -> 7
-        RidePhase.CANCELLED, RidePhase.NO_SHOW -> 8
+        RidePhase.COMPLETED, RidePhase.PAYMENT_DISPUTE -> 7
+        RidePhase.RATED -> 8
+        RidePhase.CANCELLED, RidePhase.NO_SHOW -> 9
     }
 }
 

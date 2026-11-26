@@ -11,18 +11,53 @@ data class RideNotice(
     val paymentStatus: String? = null,
 )
 
+enum class ConfirmExit { Stay, Rate, Leave }
+
 object RideNotices {
     fun parse(json: String): RideNotice? {
         val type = value(json, "type") ?: return null
         val rideId = value(json, "rideId") ?: return null
         if (rideId.isBlank()) return null
+        if (type == "ride.payment.cash_received") {
+            return RideNotice(snapshot(rideId, RidePhase.RATED, json), "CONFIRMED")
+        }
         if (type == "ride.payment") {
-            return RideNotice(snapshot(rideId, RidePhase.COMPLETED, json), value(json, "status"))
+            val status = value(json, "status")
+            val phase = if (status == "CONFIRMED" || status == "PAID") RidePhase.RATED else RidePhase.COMPLETED
+            return RideNotice(snapshot(rideId, phase, json), status)
         }
         if (type != "ride.state") return null
         val phase = phaseOf(value(json, "state").orEmpty()) ?: return null
         return RideNotice(snapshot(rideId, phase, json))
     }
+
+    fun promptsPay(phase: RidePhase): Boolean = phase == RidePhase.COMPLETED
+
+    fun reopensPay(current: RideNotice?, next: RideNotice): Boolean {
+        if (current == null || current.snapshot.id != next.snapshot.id) return false
+        val settled = current.snapshot.phase == RidePhase.RATED ||
+            current.paymentStatus == "CONFIRMED" ||
+            current.paymentStatus == "PAID"
+        return settled && promptsPay(next.snapshot.phase) && next.paymentStatus != "CONFIRMED" && next.paymentStatus != "PAID"
+    }
+
+    fun confirmExit(shownRideId: String, notice: RideNotice?): ConfirmExit {
+        if (shownRideId.isBlank() || notice == null) return ConfirmExit.Stay
+        if (notice.snapshot.id != shownRideId) return ConfirmExit.Leave
+        val status = notice.paymentStatus
+        if (status == "CONFIRMED" || status == "PAID") return ConfirmExit.Rate
+        return when (notice.snapshot.phase) {
+            RidePhase.RATED -> ConfirmExit.Rate
+            RidePhase.CANCELLED, RidePhase.NO_SHOW -> ConfirmExit.Leave
+            else -> ConfirmExit.Stay
+        }
+    }
+
+    fun rideClosed(phase: RidePhase): Boolean = phase == RidePhase.COMPLETED ||
+        phase == RidePhase.PAYMENT_DISPUTE ||
+        phase == RidePhase.RATED ||
+        phase == RidePhase.CANCELLED ||
+        phase == RidePhase.NO_SHOW
 
     fun phaseOf(wire: String): RidePhase? = when (wire) {
         "requested", "offered" -> RidePhase.REQUESTED
@@ -30,7 +65,8 @@ object RideNotices {
         "at_pickup" -> RidePhase.ARRIVED
         "passenger_boarded" -> RidePhase.BOARDING
         "en_route_to_destination" -> RidePhase.IN_TRIP
-        "at_destination", "payment_pending", "completed" -> RidePhase.COMPLETED
+        "at_destination", "payment_pending" -> RidePhase.COMPLETED
+        "completed" -> RidePhase.RATED
         "cancelled" -> RidePhase.CANCELLED
         else -> null
     }

@@ -35,6 +35,8 @@ import ao.ridehailing.passenger.BuildConfig
 import ao.ridehailing.passenger.core.copy.Copy
 import ao.ridehailing.passenger.phase1.ReferenceFlow
 import ao.ridehailing.passenger.core.money.KwanzaFormat
+import ao.ridehailing.passenger.feature.ride.ConfirmExit
+import ao.ridehailing.passenger.feature.ride.RideNotices
 import ao.ridehailing.passenger.core.ui.AppButton
 import ao.ridehailing.passenger.core.ui.AppField
 import ao.ridehailing.passenger.core.ui.AppToggle
@@ -74,15 +76,46 @@ fun PayScreen(
     amountKz: Long,
     method: String,
     onRate: (String, Long) -> Unit,
+    onHome: () -> Unit = {},
+    onDismiss: () -> Unit = {},
     onMethods: () -> Unit,
     model: PaymentViewModel = hiltViewModel(),
     sync: ao.ridehailing.passenger.feature.ride.RideSyncViewModel = hiltViewModel(),
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val paid by sync.payment.collectAsStateWithLifecycle()
+    val notice by sync.ride.collectAsStateWithLifecycle()
+    val exit = RideNotices.confirmExit(rideId, notice)
     LaunchedEffect(rideId, amountKz, method) { model.start(rideId, amountKz, method, null) }
-    LaunchedEffect(paid) {
-        if (paid == "CONFIRMED") model.onPaymentEvent("CONFIRMED")
+    LaunchedEffect(paid, notice?.snapshot?.id, notice?.paymentStatus) {
+        if (paid == "CONFIRMED" && notice?.snapshot?.id == rideId && notice?.paymentStatus == "CONFIRMED") {
+            model.onPaymentEvent("CONFIRMED")
+        }
+    }
+    LaunchedEffect(exit, state.settledByPassenger) {
+        if (state.settledByPassenger) return@LaunchedEffect
+        when (exit) {
+            ConfirmExit.Rate -> onRate(rideId, amountKz)
+            ConfirmExit.Leave -> onDismiss()
+            ConfirmExit.Stay -> Unit
+        }
+    }
+    LaunchedEffect(state.settledByPassenger) {
+        if (state.settledByPassenger) onHome()
+    }
+    if (exit == ConfirmExit.Leave) return
+    if (exit == ConfirmExit.Rate) {
+        Column(Modifier.fillMaxSize().background(Card)) {
+            ScreenBar("Viagem concluída")
+            Text(
+                "Pagamento confirmado",
+                color = FareMid,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
+            )
+        }
+        return
     }
     Column(Modifier.fillMaxSize().background(Card)) {
         ScreenBar("Chegou ao destino")

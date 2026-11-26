@@ -11,7 +11,7 @@ import ao.ridehailing.passenger.core.data.HistoryRepository
 import ao.ridehailing.passenger.core.data.HomeRepository
 import ao.ridehailing.passenger.core.data.ImageCompressor
 import ao.ridehailing.passenger.core.data.MockAuth
-import ao.ridehailing.passenger.core.data.MockChat
+import ao.ridehailing.passenger.core.data.MqttChat
 import ao.ridehailing.passenger.core.data.MockHistory
 import ao.ridehailing.passenger.core.data.MockHome
 import ao.ridehailing.passenger.core.data.MockPay
@@ -74,7 +74,7 @@ abstract class RepositoryModule {
     @Binds @Singleton abstract fun home(impl: MockHome): HomeRepository
     @Binds @Singleton abstract fun rides(impl: MockRides): RideRepository
     @Binds @Singleton abstract fun pay(impl: MockPay): PayRepository
-    @Binds @Singleton abstract fun chat(impl: MockChat): ChatRepository
+    @Binds @Singleton abstract fun chat(impl: MqttChat): ChatRepository
     @Binds @Singleton abstract fun profile(impl: MockProfile): ProfileRepository
     @Binds @Singleton abstract fun history(impl: MockHistory): HistoryRepository
     @Binds @Singleton abstract fun promo(impl: MockPromo): PromoRepository
