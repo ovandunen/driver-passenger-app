@@ -85,7 +85,7 @@ fun PayScreen(
         if (paid == "CONFIRMED") model.onPaymentEvent("CONFIRMED")
     }
     Column(Modifier.fillMaxSize().background(Card)) {
-        ScreenBar("Pagamento")
+        ScreenBar("Chegou ao destino")
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             when (state.method) {
                 "CARD" -> CardPay(state.amountLabel, state.error, state.needsCvv, { model.chargeCard(!state.needsCvv) }, onMethods)

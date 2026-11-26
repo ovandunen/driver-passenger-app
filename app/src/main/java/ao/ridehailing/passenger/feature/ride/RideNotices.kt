@@ -45,7 +45,7 @@ object RideNotices {
             id = value(json, "driverId").orEmpty(),
             name = value(json, "driverName").orEmpty().ifBlank { "Motorista" },
             rating = 4.8,
-            make = "Viatura",
+            make = value(json, "make").orEmpty().ifBlank { "Viatura" },
             model = "",
             color = "",
             plate = value(json, "plate").orEmpty(),
@@ -53,7 +53,7 @@ object RideNotices {
             nif = null,
         )
         val fare = value(json, "fareAoa")?.toLongOrNull() ?: value(json, "amountAoa")?.toLongOrNull() ?: 0L
-        val eta = value(json, "etaMin")?.toIntOrNull() ?: 1
+        val eta = value(json, "etaMin")?.toIntOrNull() ?: 0
         return RideSnapshot(
             id = rideId,
             phase = phase,
@@ -68,8 +68,8 @@ object RideNotices {
             paymentMethod = method,
             paymentToken = null,
             noShowFeeKz = 0,
-            driverLat = null,
-            driverLng = null,
+            driverLat = value(json, "driverLat")?.toDoubleOrNull(),
+            driverLng = value(json, "driverLng")?.toDoubleOrNull(),
             shareUrl = ShareLinks.forRide(rideId),
         )
     }

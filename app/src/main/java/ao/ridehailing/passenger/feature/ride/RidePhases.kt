@@ -155,7 +155,7 @@ fun AssignedPhase(
                         if (plate.isNotBlank()) PlateBox(plate)
                     }
                 }
-                AppButton("Cancelar corrida (grátis)", onCancel, kind = BtnKind.OutlineDanger, small = true)
+                AppButton("Cancelar corrida", onCancel, kind = BtnKind.OutlineDanger, small = true)
             }
         }
     }

@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 
 class MqttConnectionManager(
     private val gateway: MqttGateway,
@@ -19,9 +20,15 @@ class MqttConnectionManager(
     private var config: MqttConfig? = null
     private var attempt = 0
     private var ready = false
+    private val listening = AtomicBoolean(false)
     val messages: SharedFlow<MqttMessage> = bus.stream
 
+    init {
+        listen()
+    }
+
     fun listen() {
+        if (!listening.compareAndSet(false, true)) return
         scope.launch {
             gateway.incoming().collect { bus.emit(it) }
         }

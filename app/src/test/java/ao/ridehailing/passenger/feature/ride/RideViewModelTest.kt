@@ -48,7 +48,7 @@ class RideRequestViewModelTest {
         val draft = TripDraft().also { it.destination = PilotData.talatona }
         val model = RideRequestViewModel(MockRides(world), draft, Clock { 1_000_000L }, object : RideHail {
             override suspend fun announced(snapshot: ao.ridehailing.passenger.core.model.RideSnapshot) = false
-        })
+        }, quietSync())
         model.request()
         advanceUntilIdle()
         assertEquals(Copy.NoDrivers, model.state.value.error)
@@ -122,8 +122,13 @@ private fun readyRide(): RideRequestViewModel = rideHarness().model
 private fun rideHarness(clock: Clock = Clock { 1_000_000L }): RideHarness {
     val world = FakeWorld()
     val draft = TripDraft().also { it.destination = PilotData.talatona }
-    return RideHarness(world, RideRequestViewModel(MockRides(world), draft, clock, RideHail.None))
+    return RideHarness(world, RideRequestViewModel(MockRides(world), draft, clock, RideHail.None, quietSync()))
 }
+
+private fun quietSync() = RideSync(
+    ao.ridehailing.passenger.core.mqtt.MqttMessageBus(),
+    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()),
+)
 
 private class RideHarness(val world: FakeWorld, val model: RideRequestViewModel)
 

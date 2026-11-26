@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ao.ridehailing.passenger.BuildConfig
 import ao.ridehailing.passenger.core.data.DevAdvance
 import ao.ridehailing.passenger.core.copy.Copy
+import ao.ridehailing.passenger.core.map.MapCar
 import ao.ridehailing.passenger.core.model.RidePhase
 import ao.ridehailing.passenger.core.money.KwanzaFormat
 import ao.ridehailing.passenger.core.ui.AppButton
@@ -79,6 +80,12 @@ fun RideScreen(
         if (state.phase == RidePhase.CANCELLED) onHome()
     }
     val rideId = state.rideId
+    val markerId = driver.id.ifBlank { "driver" }
+    val carsOnMap = if (driver.lat == 0.0 && driver.lng == 0.0) {
+        cars
+    } else {
+        cars.filter { it.id != markerId } + MapCar(markerId, driver.lat, driver.lng)
+    }
     if (overlay == RideOverlay.Chat && rideId != null) {
         ChatPanel(rideId, enabled = state.phase != RidePhase.RATED, title = driver.name, plate = driver.vehicle.substringAfterLast(" · "), onBack = { overlay = RideOverlay.None })
         return
@@ -101,8 +108,8 @@ fun RideScreen(
         if (!online && state.rideId != null) OfflineStrip(Copy.Offline)
         when (state.phase) {
             RidePhase.REQUESTED -> SearchingPhase(state.quoteLabel, state.destinationLabel, request::cancel, state.pickupLat, state.pickupLng, cars)
-            RidePhase.MATCHED -> AssignedPhase(driver.name, driver.rating, driver.vehicle, driver.eta, false, { overlay = RideOverlay.Chat }, { overlay = RideOverlay.Call }, { overlay = RideOverlay.Sos }, request::cancel, state.pickupLat, state.pickupLng, cars)
-            RidePhase.EN_ROUTE -> AssignedPhase(driver.name, driver.rating, driver.vehicle, driver.eta.ifBlank { "${track.eta} min" }, track.arriving, { overlay = RideOverlay.Chat }, { overlay = RideOverlay.Call }, { overlay = RideOverlay.Sos }, request::cancel, state.pickupLat, state.pickupLng, cars)
+            RidePhase.MATCHED -> AssignedPhase(driver.name, driver.rating, driver.vehicle, driver.eta, false, { overlay = RideOverlay.Chat }, { overlay = RideOverlay.Call }, { overlay = RideOverlay.Sos }, request::cancel, state.pickupLat, state.pickupLng, carsOnMap)
+            RidePhase.EN_ROUTE -> AssignedPhase(driver.name, driver.rating, driver.vehicle, driver.eta.ifBlank { "${track.eta} min" }, track.arriving, { overlay = RideOverlay.Chat }, { overlay = RideOverlay.Call }, { overlay = RideOverlay.Sos }, request::cancel, state.pickupLat, state.pickupLng, carsOnMap)
             RidePhase.ARRIVED, RidePhase.BOARDING -> ArrivedPhase(arrivedState.plate.ifBlank { driver.vehicle.substringAfterLast(" · ") }, arrivedState.remainingSec, driver.vehicle, { overlay = RideOverlay.Chat })
             RidePhase.IN_TRIP -> InTripPhase(driver.name, driver.rating, state.destinationLabel, trip.eta, KwanzaFormat.format(state.fareKz), { overlay = RideOverlay.Chat }, { overlay = RideOverlay.Call }, { overlay = RideOverlay.Sos }, { rideId?.let(inTrip::share) }, state.destinationLat, state.destinationLng, cars)
             else -> ConfirmPhase(state.pickupLabel, state.destinationLabel, state.etaLabel, state.quoteLabel, state.method, state.error, { request.selectMethod(nextMethod(state.method)) }, request::request, state.pickupLat, state.pickupLng)

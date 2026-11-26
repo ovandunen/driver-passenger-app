@@ -6,6 +6,25 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+object RideProgress {
+    fun follows(current: RidePhase, next: RidePhase): Boolean {
+        if (next == RidePhase.CANCELLED || next == RidePhase.NO_SHOW) return true
+        return order(next) >= order(current)
+    }
+
+    private fun order(phase: RidePhase): Int = when (phase) {
+        RidePhase.IDLE -> 0
+        RidePhase.REQUESTED -> 1
+        RidePhase.MATCHED -> 2
+        RidePhase.EN_ROUTE -> 3
+        RidePhase.ARRIVED -> 4
+        RidePhase.BOARDING -> 5
+        RidePhase.IN_TRIP -> 6
+        RidePhase.COMPLETED, RidePhase.RATED, RidePhase.PAYMENT_DISPUTE -> 7
+        RidePhase.CANCELLED, RidePhase.NO_SHOW -> 8
+    }
+}
+
 object CancelPolicy {
     const val NO_SHOW_KZ = 1_000L
     private const val WINDOW_MS = 5 * 60 * 1000L

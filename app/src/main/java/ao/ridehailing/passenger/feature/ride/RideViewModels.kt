@@ -6,6 +6,7 @@ import ao.ridehailing.passenger.core.copy.Copy
 import ao.ridehailing.passenger.core.data.Clock
 import ao.ridehailing.passenger.core.data.RideRepository
 import ao.ridehailing.passenger.core.data.TripDraft
+import ao.ridehailing.passenger.core.model.DriverCard
 import ao.ridehailing.passenger.core.model.Place
 import ao.ridehailing.passenger.core.model.RidePhase
 import ao.ridehailing.passenger.core.model.RideRequest
@@ -14,6 +15,7 @@ import ao.ridehailing.passenger.core.money.KwanzaFormat
 import ao.ridehailing.passenger.core.mqtt.RideHail
 import ao.ridehailing.passenger.core.network.NetworkResult
 import ao.ridehailing.passenger.core.ride.CancelPolicy
+import ao.ridehailing.passenger.core.ride.RideProgress
 import ao.ridehailing.passenger.core.ride.Proximity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -44,7 +46,18 @@ class RideRequestViewModel @Inject constructor(
     private val draft: TripDraft,
     private val clock: Clock,
     private val hail: RideHail,
+    sync: RideSync,
 ) : BaseViewModel<RequestUi>(RequestUi()) {
+    init {
+        viewModelScope.launch {
+            sync.ride.collect { notice ->
+                val snapshot = notice?.snapshot ?: return@collect
+                val currentId = currentState.rideId
+                if (currentId != null && currentId != snapshot.id) return@collect
+                apply(snapshot)
+            }
+        }
+    }
 
     fun prepare() {
         val destination = draft.destination ?: return
@@ -121,33 +134,39 @@ class RideRequestViewModel @Inject constructor(
     }
 
     fun apply(snapshot: RideSnapshot) {
+        if (!RideProgress.follows(currentState.phase, snapshot.phase)) return
+        val keepPickup = snapshot.pickup.label.isBlank() && snapshot.pickup.lat == 0.0 && snapshot.pickup.lng == 0.0
+        val keepDestination = snapshot.destination.label.isBlank() && snapshot.destination.lat == 0.0 && snapshot.destination.lng == 0.0
         setState(
             currentState.copy(
                 phase = snapshot.phase,
-                rideId = snapshot.id,
+                rideId = snapshot.id.ifBlank { currentState.rideId },
                 searching = snapshot.phase == RidePhase.REQUESTED,
                 cancelVisible = CancelPolicy.visible(snapshot.phase),
                 feeKz = snapshot.noShowFeeKz,
                 error = null,
-                pickupLabel = snapshot.pickup.label,
-                destinationLabel = snapshot.destination.label,
-                fareKz = snapshot.fareMaxKz,
-                pickupLat = snapshot.pickup.lat,
-                pickupLng = snapshot.pickup.lng,
-                destinationLat = snapshot.destination.lat,
-                destinationLng = snapshot.destination.lng,
+                pickupLabel = if (keepPickup) currentState.pickupLabel else snapshot.pickup.label,
+                destinationLabel = if (keepDestination) currentState.destinationLabel else snapshot.destination.label,
+                fareKz = if (snapshot.fareMaxKz > 0) snapshot.fareMaxKz else currentState.fareKz,
+                pickupLat = if (keepPickup) currentState.pickupLat else snapshot.pickup.lat,
+                pickupLng = if (keepPickup) currentState.pickupLng else snapshot.pickup.lng,
+                destinationLat = if (keepDestination) currentState.destinationLat else snapshot.destination.lat,
+                destinationLng = if (keepDestination) currentState.destinationLng else snapshot.destination.lng,
             ),
         )
     }
 }
 
 data class AssignedUi(
+    val id: String = "",
     val name: String = "",
     val rating: String = "",
     val vehicle: String = "",
     val eta: String = "",
     val cancelVisible: Boolean = false,
     val phase: RidePhase = RidePhase.IDLE,
+    val lat: Double = 0.0,
+    val lng: Double = 0.0,
 )
 
 @HiltViewModel
@@ -160,14 +179,18 @@ class DriverAssignedViewModel @Inject constructor(
     fun show(snapshot: RideSnapshot) {
         rideId = snapshot.id
         val driver = snapshot.driver
+        val named = driverIdentified(driver)
         setState(
             AssignedUi(
-                name = driver?.name.orEmpty(),
-                rating = if (driver == null) "" else "${driver.rating} ★",
-                vehicle = if (driver == null) "" else "${driver.make} ${driver.model} · ${driver.color} · ${driver.plate}",
-                eta = "Chega em ${snapshot.etaMin} min",
+                id = driver?.id?.ifBlank { currentState.id } ?: currentState.id,
+                name = keptDriverName(currentState.name, driver),
+                rating = if (named) "${driver?.rating} ★" else currentState.rating,
+                vehicle = keptVehicle(currentState.vehicle, driver),
+                eta = if (snapshot.etaMin > 0) "Chega em ${snapshot.etaMin} min" else currentState.eta.ifBlank { "A caminho" },
                 cancelVisible = CancelPolicy.visible(snapshot.phase),
                 phase = snapshot.phase,
+                lat = snapshot.driverLat ?: currentState.lat,
+                lng = snapshot.driverLng ?: currentState.lng,
             ),
         )
     }
@@ -177,6 +200,23 @@ class DriverAssignedViewModel @Inject constructor(
         if (!currentState.cancelVisible) return
         viewModelScope.launch { rides.cancel(id, clock.now()) }
     }
+}
+
+internal fun driverIdentified(driver: DriverCard?): Boolean {
+    if (driver == null) return false
+    if (driver.plate.isNotBlank()) return true
+    return driver.name.isNotBlank() && driver.name != "Motorista"
+}
+
+internal fun keptDriverName(previous: String, driver: DriverCard?): String {
+    val incoming = driver?.name.orEmpty()
+    if (!driverIdentified(driver)) return previous.ifBlank { incoming }
+    return incoming.ifBlank { previous }
+}
+
+internal fun keptVehicle(previous: String, driver: DriverCard?): String {
+    if (driver == null || driver.plate.isBlank()) return previous
+    return "${driver.make} ${driver.model} · ${driver.color} · ${driver.plate}"
 }
 
 data class TrackUi(

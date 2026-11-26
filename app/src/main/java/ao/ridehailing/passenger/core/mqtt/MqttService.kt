@@ -17,10 +17,12 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MqttService : Service() {
     @Inject lateinit var online: PassengerOnline
+    @Inject lateinit var manager: MqttConnectionManager
     @Inject @AppScope lateinit var scope: CoroutineScope
 
     override fun onCreate() {
         super.onCreate()
+        manager.listen()
         scope.launch { online.start(null) }
     }
 
