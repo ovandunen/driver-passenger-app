@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Passageiro</string>
+    <string name="mqtt_channel">Corrida em tempo real</string>
+    <string name="mqtt_notification">A acompanhar a sua corrida</string>
+    <string name="dev_banner">DEV MODE — LOGIN BYPASSED</string>
+    <string name="where_to">Para onde vai?</string>
+    <string name="confirm_destination">Confirmar destino</string>
+    <string name="request_ride">Solicitar corrida</string>
+    <string name="searching">A procurar motorista...</string>
+    <string name="cancel">Cancelar</string>
+    <string name="cancel_ride">Cancelar corrida</string>
+    <string name="driver_near">O motorista está a chegar</string>
+    <string name="driver_arrived">O seu motorista chegou</string>
+    <string name="walk_to_car">Vá até ao carro</string>
+    <string name="share_trip">Partilhar viagem</string>
+    <string name="trip_done">Viagem concluída</string>
+    <string name="submit">Submeter</string>
+    <string name="offline_banner">Sem rede — a viagem continua, a tentar reconectar...</string>
+    <string name="invalid_phone">Número angolano inválido. Formato: 9XX XXX XXX</string>
+    <string name="foreign_phone">Apenas números angolanos (+244) são suportados.</string>
+    <string name="no_drivers">Tente novamente em alguns minutos</string>
+    <string name="logout">Terminar sessão</string>
+    <string name="add_card">Adicionar cartão</string>
+    <string name="link_multicaixa">Ligar Multicaixa</string>
+    <string name="download_receipt">Descarregar recibo</string>
+    <string name="block_driver">Bloquear motorista</string>
+    <string name="report_driver">Reportar motorista</string>
+    <string name="share_now">Partilhar viagem agora</string>
+    <string name="call_110">Ligar 110</string>
+    <string name="call_112">Ligar 112</string>
+    <string name="language_pt">Português (Angola)</string>
+</resources>

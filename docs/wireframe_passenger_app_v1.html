@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App do Passageiro — Wireframe v1.0 (Redesign UX)</title>
+<style>
+  :root {
+    --primary: #1B6B7A;
+    --primary-dark: #134F5A;
+    --primary-light: #E6F3F5;
+    --surface: #F8FAFB;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --text-2: #475569;
+    --text-3: #94A3B8;
+    --border: #E2E8F0;
+    --success: #10B981;
+    --success-bg: #ECFDF5;
+    --warning: #F59E0B;
+    --warning-bg: #FFFBEB;
+    --danger: #DC2626;
+    --danger-bg: #FEF2F2;
+    --info: #2563EB;
+    --info-bg: #EFF6FF;
+    --shadow: 0 1px 3px rgba(15,23,42,0.08), 0 1px 2px rgba(15,23,42,0.04);
+    --shadow-lg: 0 10px 30px rgba(15,23,42,0.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+    background: #F1F5F9;
+    color: var(--text);
+    padding: 32px 16px 64px;
+    line-height: 1.45;
+  }
+  h1 {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-2);
+    margin-bottom: 8px;
+  }
+  .changelog {
+    max-width: 920px;
+    margin: 0 auto 32px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 24px;
+    font-size: 12px;
+  }
+  .changelog h2 { font-size: 13px; margin-bottom: 8px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+  .changelog ul { padding-left: 18px; color: var(--text-2); }
+  .changelog li { margin-bottom: 3px; }
+  .changelog li strong { color: var(--text); }
+
+  .screens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    justify-content: center;
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+  .screen-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .screen-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .screen-desc {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-bottom: 12px;
+    text-align: center;
+    max-width: 270px;
+  }
+  .phone {
+    width: 320px;
+    height: 640px;
+    background: var(--card);
+    border: 2px solid #1E293B;
+    border-radius: 36px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 10px; left: 50%;
+    transform: translateX(-50%);
+    width: 90px; height: 5px;
+    background: #1E293B;
+    border-radius: 3px;
+    z-index: 20;
+  }
+  .status-bar {
+    height: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 18px 4px;
+    font-size: 11px;
+    color: var(--text);
+    font-weight: 600;
+    background: var(--card);
+    flex-shrink: 0;
+  }
+  .status-bar .icons { display: flex; gap: 4px; align-items: center; font-size: 10px; }
+
+  .screen-body {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+  }
+
+  /* Header */
+  .app-header {
+    background: var(--card);
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .app-header.center { justify-content: center; }
+  .back-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    color: var(--text);
+    border: none;
+    cursor: pointer;
+  }
+  .header-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .header-title.center { text-align: center; flex: 1; }
+  .avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .avatar.lg { width: 64px; height: 64px; font-size: 22px; }
+  .header-info { flex: 1; min-width: 0; }
+  .header-name { font-size: 14px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 4px; }
+  .header-name .star { color: var(--warning); font-size: 12px; }
+  .header-sub { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-pill.online { background: var(--success-bg); color: #065F46; }
+  .status-pill.online .dot { background: var(--success); }
+  .status-pill.searching { background: var(--info-bg); color: #1E40AF; }
+  .status-pill.searching .dot { background: var(--info); }
+  .status-pill.in-ride { background: var(--info-bg); color: #1E40AF; }
+  .status-pill.in-ride .dot { background: var(--info); }
+  .status-pill.arrived { background: var(--warning-bg); color: #92400E; }
+  .status-pill.arrived .dot { background: var(--warning); }
+
+  /* Map */
+  .map {
+    flex: 1;
+    background:
+      repeating-linear-gradient(45deg, #EFF6FF, #EFF6FF 12px, #DBEAFE 12px, #DBEAFE 13px);
+    position: relative;
+    overflow: hidden;
+  }
+  .map-label {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255,255,255,0.9);
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px dashed var(--text-3);
+    font-size: 10px;
+    color: var(--text-3);
+  }
+  .passenger-marker {
+    position: absolute;
+    width: 18px; height: 18px;
+    background: var(--info);
+    border: 3px solid white;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .driver-marker {
+    position: absolute;
+    width: 22px; height: 22px;
+    background: var(--primary);
+    border: 3px solid white;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .pickup-pin {
+    position: absolute;
+    width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 18px solid var(--success);
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+  }
+  .dest-pin {
+    position: absolute;
+    width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 18px solid var(--danger);
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+  }
+  .route-line-map {
+    position: absolute;
+    border-left: 3px dashed var(--primary);
+    transform-origin: top;
+  }
+
+  /* Search radar pulse */
+  .radar {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120px; height: 120px;
+  }
+  .radar-circle {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    opacity: 0.3;
+  }
+  .radar-circle.r1 { width: 40px; height: 40px; opacity: 0.6; }
+  .radar-circle.r2 { width: 80px; height: 80px; opacity: 0.3; }
+  .radar-circle.r3 { width: 120px; height: 120px; opacity: 0.15; }
+  .radar-dot {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 16px; height: 16px;
+    background: var(--primary);
+    border-radius: 50%;
+  }
+
+  /* Bottom card / sheet */
+  .bottom-card {
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    padding: 20px 16px 16px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    position: relative;
+  }
+  .bottom-card::before {
+    content: '';
+    position: absolute;
+    top: 8px; left: 50%;
+    transform: translateX(-50%);
+    width: 36px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+  }
+  .bottom-nav {
+    height: 60px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    color: var(--text-3);
+    font-weight: 500;
+    flex: 1;
+  }
+  .nav-item.active { color: var(--primary); font-weight: 700; }
+  .nav-icon {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+  .nav-item.active .nav-icon { background: var(--primary-light); color: var(--primary); }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    height: 56px;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-outline { background: var(--card); color: var(--text); border: 1.5px solid var(--border); }
+  .btn-outline.danger { color: var(--danger); border-color: var(--danger); }
+  .btn-ghost { background: transparent; color: var(--primary); }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn { flex: 1; }
+  .btn-sm { height: 40px; font-size: 13px; border-radius: 10px; }
+
+  /* Route visualization */
+  .route { display: flex; gap: 12px; padding: 4px 0; }
+  .route-dots {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 4px;
+  }
+  .route-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 3px solid;
+  }
+  .route-dot.pickup { border-color: var(--success); background: white; }
+  .route-dot.dest { border-color: var(--danger); background: white; }
+  .route-line {
+    width: 2px;
+    flex: 1;
+    background: var(--border);
+    margin: 2px 0;
+    min-height: 20px;
+  }
+  .route-info { flex: 1; padding-bottom: 12px; }
+  .route-label { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.3px; }
+  .route-address { font-size: 14px; font-weight: 600; color: var(--text); margin-top: 2px; }
+  .route-meta { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+
+  /* Fare display */
+  .fare-box {
+    background: var(--success-bg);
+    border: 1.5px solid #A7F3D0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .fare-label { font-size: 10px; color: #065F46; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+  .fare-value { font-size: 32px; font-weight: 800; color: #064E3B; margin: 2px 0; }
+  .fare-currency { font-size: 16px; font-weight: 600; color: #065F46; }
+  .fare-note { font-size: 10px; color: #047857; }
+  .fare-range { font-size: 18px; font-weight: 700; color: #064E3B; }
+
+  /* Ride header (driver assigned) */
+  .ride-header {
+    background: var(--primary-dark);
+    color: white;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ride-header .avatar { background: rgba(255,255,255,0.2); }
+  .ride-header-info { flex: 1; }
+  .ride-header-name { font-size: 14px; font-weight: 700; }
+  .ride-header-sub { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 1px; }
+  .ride-header-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+  }
+  .icon-btn.call { background: var(--success); color: white; }
+  .icon-btn.chat { background: var(--info); color: white; }
+  .icon-btn.sos { background: var(--danger); color: white; }
+
+  /* SOS floating button */
+  .sos-fab {
+    position: absolute;
+    bottom: 16px; right: 16px;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--danger);
+    color: white;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(220,38,38,0.4);
+    cursor: pointer;
+    z-index: 10;
+  }
+  .sos-fab span { font-size: 16px; line-height: 1; }
+
+  /* Countdown timer (boarding window) */
+  .timer-ring {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: conic-gradient(var(--warning) 0deg, var(--border) 0deg);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    margin: 0 auto;
+  }
+  .timer-ring::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    background: var(--card);
+    border-radius: 50%;
+  }
+  .timer-ring span {
+    position: relative;
+    z-index: 1;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--warning);
+  }
+
+  /* Payment methods */
+  .pay-method {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .pay-method.selected { border-color: var(--primary); background: var(--primary-light); }
+  .pay-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .pay-icon.ref { background: var(--warning-bg); }
+  .pay-icon.card { background: var(--info-bg); }
+  .pay-icon.cash { background: var(--success-bg); }
+  .pay-info { flex: 1; }
+  .pay-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .pay-desc { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+  .pay-radio {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .pay-method.selected .pay-radio { border-color: var(--primary); background: var(--primary); box-shadow: inset 0 0 0 3px white; }
+
+  /* Input fields */
+  .input-group { margin-bottom: 14px; }
+  .input-label { font-size: 11px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 6px; }
+  .input-field {
+    width: 100%;
+    height: 52px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .input-field:focus { border-color: var(--primary); outline: none; }
+  .input-field .prefix {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    padding-right: 8px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .input-field .prefix .flag { font-size: 16px; }
+  .input-field input {
+    border: none;
+    outline: none;
+    flex: 1;
+    font-size: 15px;
+    background: transparent;
+    color: var(--text);
+  }
+  .input-error { font-size: 11px; color: var(--danger); margin-top: 4px; }
+  .input-hint { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+  /* OTP boxes */
+  .otp-row { display: flex; gap: 8px; justify-content: center; margin: 20px 0; }
+  .otp-box {
+    width: 40px; height: 48px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--card);
+  }
+  .otp-box.filled { border-color: var(--primary); background: var(--primary-light); }
+  .otp-box.active { border-color: var(--primary); border-width: 2px; }
+
+  /* Card input (Stripe style) */
+  .card-input-box {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-input-box.focused { border-color: var(--info); box-shadow: 0 0 0 3px var(--info-bg); }
+  .card-row { display: flex; align-items: center; gap: 10px; }
+  .card-num-dots { flex: 1; display: flex; align-items: center; gap: 3px; font-size: 16px; letter-spacing: 2px; color: var(--text); font-weight: 600; }
+  .card-brand { font-size: 11px; font-weight: 700; color: var(--info); background: var(--info-bg); padding: 2px 8px; border-radius: 4px; }
+  .card-meta { display: flex; gap: 16px; margin-top: 10px; font-size: 13px; color: var(--text-2); }
+  .card-meta .label { font-size: 10px; color: var(--text-3); text-transform: uppercase; }
+  .card-meta .value { font-weight: 600; color: var(--text); }
+
+  /* List items */
+  .list-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .list-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .list-body { flex: 1; min-width: 0; }
+  .list-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .list-sub { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+  .list-right { font-size: 12px; color: var(--text-2); text-align: right; flex-shrink: 0; }
+  .list-right .amount { font-size: 14px; font-weight: 700; color: var(--text); }
+  .list-chevron { color: var(--text-3); font-size: 14px; }
+
+  /* Trip history item */
+  .trip-item {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+  }
+  .trip-item-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .trip-date { font-size: 11px; color: var(--text-3); font-weight: 600; }
+  .trip-fare { font-size: 14px; font-weight: 700; color: var(--text); }
+  .trip-route { display: flex; gap: 8px; align-items: flex-start; }
+  .trip-route .dots { display: flex; flex-direction: column; align-items: center; padding-top: 3px; gap: 2px; }
+  .trip-route .dot-s { width: 6px; height: 6px; border-radius: 50%; }
+  .trip-route .dot-s.pickup { background: var(--success); }
+  .trip-route .dot-s.dest { background: var(--danger); }
+  .trip-route .line-s { width: 2px; height: 14px; background: var(--border); }
+  .trip-route .addrs { flex: 1; }
+  .trip-route .addr { font-size: 12px; color: var(--text); font-weight: 500; }
+  .trip-route .addr-sub { font-size: 10px; color: var(--text-3); }
+
+  /* Chat */
+  .chat-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .chat-msg {
+    max-width: 75%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .chat-msg.in { background: var(--card); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; align-self: flex-start; }
+  .chat-msg.out { background: var(--primary); color: white; border-bottom-right-radius: 4px; align-self: flex-end; }
+  .chat-time { font-size: 9px; color: var(--text-3); margin-top: 3px; }
+  .chat-msg.out .chat-time { color: rgba(255,255,255,0.7); }
+  .chat-img { width: 100%; border-radius: 10px; margin-top: 4px; }
+  .chat-quick-row { display: flex; gap: 6px; overflow-x: auto; padding: 8px 16px; }
+  .chat-quick {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--primary-light);
+    white-space: nowrap;
+  }
+  .chat-input-bar {
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chat-input {
+    flex: 1;
+    height: 40px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 0 14px;
+    font-size: 13px;
+    background: var(--surface);
+  }
+  .chat-send {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    border: none;
+  }
+  .chat-attach {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    color: var(--text-2);
+    border: none;
+  }
+
+  /* Call screen */
+  .call-screen {
+    flex: 1;
+    background: #0F172A;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .call-avatar {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 700;
+    margin-bottom: 20px;
+    border: 3px solid rgba(255,255,255,0.1);
+  }
+  .call-name { font-size: 24px; font-weight: 700; }
+  .call-status-text { font-size: 13px; color: #94A3B8; margin-top: 4px; }
+  .call-timer { font-size: 16px; color: var(--success); margin-top: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .call-encrypted {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px;
+    color: #94A3B8;
+    background: rgba(255,255,255,0.05);
+    padding: 4px 10px;
+    border-radius: 12px;
+    margin-top: 12px;
+  }
+  .call-actions {
+    display: flex;
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .call-btn {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 20px;
+    border: none;
+    cursor: pointer;
+  }
+  .call-btn-mute { background: rgba(255,255,255,0.1); color: white; }
+  .call-btn-end { background: var(--danger); color: white; width: 72px; height: 72px; font-size: 24px; }
+  .call-btn-label { font-size: 9px; margin-top: 2px; font-weight: 600; }
+
+  /* Rating stars */
+  .stars { display: flex; justify-content: center; gap: 6px; margin: 12px 0; }
+  .star-btn {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    color: var(--text-3);
+  }
+  .star-btn.active { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); }
+
+  /* Tags */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
+  .tag {
+    padding: 6px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    font-size: 11px;
+    color: var(--text-2);
+  }
+  .tag.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+  /* Tip chips */
+  .tip-row { display: flex; gap: 6px; justify-content: center; margin: 10px 0; }
+  .tip-chip {
+    padding: 8px 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .tip-chip.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+  /* Receipt breakdown */
+  .receipt-line { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; }
+  .receipt-line .label { color: var(--text-2); }
+  .receipt-line .value { font-weight: 600; color: var(--text); }
+  .receipt-line.total { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 10px; }
+  .receipt-line.total .label { font-weight: 700; color: var(--text); }
+  .receipt-line.total .value { font-size: 16px; font-weight: 800; color: var(--text); }
+
+  /* Modal / bottom sheet actions */
+  .sheet-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .sheet-row:last-child { border-bottom: none; }
+  .sheet-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .sheet-icon.danger { background: var(--danger-bg); color: var(--danger); }
+  .sheet-icon.info { background: var(--info-bg); color: var(--info); }
+  .sheet-icon.warn { background: var(--warning-bg); color: var(--warning); }
+  .sheet-body { flex: 1; }
+  .sheet-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .sheet-desc { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+  /* Toggle */
+  .toggle {
+    width: 52px; height: 30px;
+    background: var(--text-3);
+    border-radius: 15px;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--success); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 24px; height: 24px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .toggle.on::after { left: 25px; }
+
+  /* Offline banner */
+  .offline-banner {
+    background: var(--danger-bg);
+    color: #991B1B;
+    padding: 10px 16px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #FECACA;
+    font-weight: 600;
+  }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid #FECACA;
+    border-top-color: var(--danger);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Saved place chips */
+  .chip-row { display: flex; gap: 8px; padding: 8px 16px; overflow-x: auto; }
+  .chip {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .chip .chip-icon { font-size: 14px; }
+
+  /* Search bar */
+  .search-bar {
+    margin: 8px 16px 4px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .search-bar .search-icon { font-size: 16px; color: var(--text-3); }
+  .search-bar .search-text { flex: 1; font-size: 14px; color: var(--text-3); }
+
+  /* PCI-DSS badge */
+  .pci-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--success-bg);
+    color: #065F46;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  /* Fare breakdown small */
+  .breakdown { padding: 0 16px; }
+  .breakdown-line { display: flex; justify-content: space-between; padding: 5px 0; font-size: 12px; }
+  .breakdown-line .l { color: var(--text-2); }
+  .breakdown-line .v { font-weight: 600; color: var(--text); }
+
+  /* Vehicle plate */
+  .plate-box {
+    display: inline-block;
+    background: var(--card);
+    border: 2px solid var(--text);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--text);
+  }
+
+  /* Annotation badge (requirement reference) */
+  .req-ref {
+    display: inline-block;
+    background: var(--text);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    margin-left: 4px;
+  }
+
+  /* Empty / loading state */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    gap: 8px;
+  }
+  .empty-icon { font-size: 48px; opacity: 0.3; }
+  .empty-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .empty-desc { font-size: 12px; color: var(--text-3); max-width: 220px; }
+</style>
+</head>
+<body>
+
+<h1>App do Passageiro — Wireframe v1.0</h1>
+<p class="subtitle">Plataforma de ride-hailing · Piloto Luanda, Angola · 24 ecrãs · pt-AO · Kz</p>
+
+<div class="changelog">
+  <h2>Notas de Design — v1.0</h2>
+  <ul>
+    <li><strong>+244 apenas:</strong> ecrã de login com prefixo 🇦🇴 +244 fixo (não editável). Sem seletor de país. <span class="req-ref">P-01</span></li>
+    <li><strong>Entrada manual de cartão PERMITIDA:</strong> o passageiro é o titular do cartão, introduz na sua própria app. Tokenizado via Stripe SDK — PAN nunca sai do dispositivo. <span class="req-ref">P-12</span></li>
+    <li><strong>Sem pausa automática:</strong> o passageiro pode cancelar livremente (exceto taxa de no-show após 5 min de espera). <span class="req-ref">D-15 removido</span></li>
+    <li><strong>Payment antes de avaliação:</strong> ordem correta do fluxo. <span class="req-ref">P-08 → P-09</span></li>
+    <li><strong>SOS persistente:</strong> botão flutuante vermelho durante corrida ativa. <span class="req-ref">P-16</span></li>
+    <li><strong>Partilha de viagem:</strong> link vivo partilhado com contactos de emergência. <span class="req-ref">P-07 / P-16</span></li>
+    <li><strong>MQTT:</strong> passageiro subscreve subconjunto dos tópicos do motorista (state, location, chat, payment). <span class="req-ref">MQTT-00</span></li>
+  </ul>
+</div>
+
+<div class="screens">
+
+<!-- ============ SCREEN 1: LOGIN ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 1 · Login</div>
+  <div class="screen-desc">Telefone +244 fixo. Sem seletor de país. Validação 9 dígitos a começar por 9. <span class="req-ref">P-01</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:41</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:32px 24px; background:var(--card);">
+        <div style="text-align:center; margin-bottom:40px;">
+          <div style="font-size:48px; margin-bottom:12px;">🚗</div>
+          <div style="font-size:22px; font-weight:800; color:var(--primary);">Boa Viagem</div>
+          <div style="font-size:13px; color:var(--text-3); margin-top:4px;">Luanda, Angola</div>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Número de telefone</div>
+          <div class="input-field">
+            <div class="prefix"><span class="flag">🇦🇴</span> +244</div>
+            <input type="tel" placeholder="9XX XXX XXX" value="923 456 789">
+          </div>
+          <div class="input-hint">Apenas números angolanos (+244)</div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:8px;">Continuar</button>
+        <div style="text-align:center; margin-top:20px; font-size:11px; color:var(--text-3);">
+          Ao continuar, aceita os Termos e a Política de Privacidade
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 1b: OTP ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 1b · Verificação OTP</div>
+  <div class="screen-desc">Código de 6 dígitos, reenvio 60s, auto-avança. <span class="req-ref">P-01</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:41</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div style="flex:1; display:flex; flex-direction:column; padding:32px 24px; background:var(--card);">
+        <div class="back-btn" style="margin-bottom:24px;">←</div>
+        <div style="font-size:20px; font-weight:800; color:var(--text);">Introduza o código</div>
+        <div style="font-size:13px; color:var(--text-2); margin-top:6px;">
+          Enviámos um código por SMS para<br>
+          <strong>+244 923 456 789</strong>
+        </div>
+        <div class="otp-row">
+          <div class="otp-box filled">4</div>
+          <div class="otp-box filled">8</div>
+          <div class="otp-box filled">2</div>
+          <div class="otp-box active">|</div>
+          <div class="otp-box">—</div>
+          <div class="otp-box">—</div>
+        </div>
+        <div style="text-align:center; font-size:12px; color:var(--text-3); margin-bottom:24px;">
+          Reenviar código em <strong style="color:var(--primary);">00:47</strong>
+        </div>
+        <button class="btn btn-primary" style="opacity:0.4;">Verificar (3/6)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 1c: ONBOARDING ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 1c · Onboarding</div>
+  <div class="screen-desc">Nome obrigatório, foto opcional. Sem documentos. <span class="req-ref">P-01</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:42</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div style="flex:1; display:flex; flex-direction:column; padding:32px 24px; background:var(--card);">
+        <div style="font-size:20px; font-weight:800; color:var(--text); margin-bottom:6px;">Bem-vindo!</div>
+        <div style="font-size:13px; color:var(--text-2); margin-bottom:32px;">Como se chama?</div>
+        <div style="text-align:center; margin-bottom:24px;">
+          <div style="width:80px; height:80px; border-radius:50%; background:var(--primary-light); display:inline-flex; align-items:center; justify-content:center; font-size:28px; color:var(--primary); border:2px dashed var(--primary);">
+            📷
+          </div>
+          <div style="font-size:11px; color:var(--text-3); margin-top:6px;">Foto opcional</div>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Nome</div>
+          <div class="input-field">
+            <input type="text" placeholder="O seu nome" value="Ana Silva">
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:auto;">Começar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 2: HOME ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 2 · Início</div>
+  <div class="screen-desc">Mapa, pesquisa de destino, lugares guardados. Sem toggle online/offline. <span class="req-ref">P-02</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:41</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <span class="search-text">Para onde vai?</span>
+      </div>
+      <div class="map" style="flex:1;">
+        <div class="map-label">Mapa · Luanda</div>
+        <div class="passenger-marker" style="top:55%; left:48%;"></div>
+        <div class="pickup-pin" style="top:48%; left:46%;"></div>
+      </div>
+      <div class="chip-row">
+        <div class="chip"><span class="chip-icon">🏠</span> Casa</div>
+        <div class="chip"><span class="chip-icon">💼</span> Trabalho</div>
+        <div class="chip"><span class="chip-icon">✈️</span> Aeroporto</div>
+      </div>
+      <div style="padding:0 16px 12px;">
+        <div style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; margin-bottom:6px;">Recentes</div>
+        <div class="list-item" style="padding:8px 0; border-bottom:1px solid var(--border);">
+          <div class="list-icon" style="width:28px; height:28px; background:var(--surface);">📍</div>
+          <div class="list-body">
+            <div class="list-title" style="font-size:13px;">Belas Shopping</div>
+            <div class="list-sub">Via S8, Luanda</div>
+          </div>
+        </div>
+        <div class="list-item" style="padding:8px 0;">
+          <div class="list-icon" style="width:28px; height:28px; background:var(--surface);">📍</div>
+          <div class="list-body">
+            <div class="list-title" style="font-size:13px;">Museu de História Natural</div>
+            <div class="list-sub">R. Fredrick Welwitsch, Luanda</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 3: CONFIRM DESTINATION ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 3 · Confirmar Destino</div>
+  <div class="screen-desc">Origem + destino, estimativa de preço, método de pagamento, solicitar. <span class="req-ref">P-03</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:43</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="map" style="flex:0.8;">
+        <div class="map-label">Rota · 8.2 km</div>
+        <div class="pickup-pin" style="top:75%; left:30%;"></div>
+        <div class="dest-pin" style="top:20%; left:65%;"></div>
+        <div class="route-line-map" style="top:25%; left:33%; height:55%; transform:rotate(30deg);"></div>
+      </div>
+      <div class="bottom-card">
+        <div class="route">
+          <div class="route-dots">
+            <div class="route-dot pickup"></div>
+            <div class="route-line"></div>
+            <div class="route-dot dest"></div>
+          </div>
+          <div class="route-info" style="padding-bottom:0;">
+            <div class="route-label">Origem</div>
+            <div class="route-address">Talatona · Rua Comandante Valódia</div>
+            <div class="route-label" style="margin-top:10px;">Destino</div>
+            <div class="route-address">Aeroporto 4 de Fevereiro</div>
+            <div class="route-meta">8.2 km · ~18 min</div>
+          </div>
+        </div>
+        <div class="fare-box" style="margin:10px 0;">
+          <div class="fare-label">Estimativa</div>
+          <div><span class="fare-range">Kz 2.500 – Kz 3.100</span></div>
+          <div class="fare-note">Preço fixo · sem surtos</div>
+        </div>
+        <div class="pay-method selected" style="padding:10px 12px; margin-bottom:10px;">
+          <div class="pay-icon cash">💵</div>
+          <div class="pay-info">
+            <div class="pay-name">Dinheiro</div>
+            <div class="pay-desc">Pagar ao motorista no fim</div>
+          </div>
+          <div class="pay-radio"></div>
+        </div>
+        <button class="btn btn-primary">Solicitar corrida</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 4: SEARCHING ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 4 · A procurar</div>
+  <div class="screen-desc">Radar a pulsar. Cancelar grátis (ainda sem motorista). <span class="req-ref">P-03</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:43</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="map" style="flex:1;">
+        <div class="radar">
+          <div class="radar-circle r3"></div>
+          <div class="radar-circle r2"></div>
+          <div class="radar-circle r1"></div>
+          <div class="radar-dot"></div>
+        </div>
+        <div class="pickup-pin" style="top:50%; left:48%;"></div>
+      </div>
+      <div class="bottom-card" style="text-align:center;">
+        <div class="status-pill searching" style="margin-bottom:10px;">
+          <span class="dot"></span> A PROCURAR MOTORISTA
+        </div>
+        <div style="font-size:16px; font-weight:700; color:var(--text); margin-bottom:4px;">A encontrar o seu motorista</div>
+        <div style="font-size:12px; color:var(--text-2); margin-bottom:16px;">
+          Estimativa: Kz 2.800 · ~18 min<br>
+          Aeroporto 4 de Fevereiro
+        </div>
+        <button class="btn btn-outline danger btn-sm">Cancelar (grátis)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 5: DRIVER ASSIGNED ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 5 · Motorista Atribuído</div>
+  <div class="screen-desc">Foto, nome, avaliação, viatura, ETA. Botões chamada + chat. <span class="req-ref">P-04</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:44</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="ride-header">
+        <div class="avatar">J</div>
+        <div class="ride-header-info">
+          <div class="ride-header-name">João Manuel ★ 4.8</div>
+          <div class="ride-header-sub">Toyota Corolla · Branco · <span style="font-weight:700;">LD-1234-A</span></div>
+        </div>
+        <div class="ride-header-actions">
+          <button class="icon-btn chat">💬</button>
+          <button class="icon-btn call">📞</button>
+        </div>
+      </div>
+      <div class="map" style="flex:1;">
+        <div class="map-label">Motorista a 4 min</div>
+        <div class="driver-marker" style="top:30%; left:25%;"></div>
+        <div class="pickup-pin" style="top:70%; left:60%;"></div>
+        <div class="route-line-map" style="top:32%; left:27%; height:40%; transform:rotate(45deg);"></div>
+        <div class="sos-fab"><span>SOS</span></div>
+      </div>
+      <div class="bottom-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+          <div>
+            <div style="font-size:11px; color:var(--text-3); text-transform:uppercase;">Chega em</div>
+            <div style="font-size:24px; font-weight:800; color:var(--primary);">4 min</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px; color:var(--text-3); text-transform:uppercase;">Viatura</div>
+            <div class="plate-box">LD-1234-A</div>
+          </div>
+        </div>
+        <button class="btn btn-outline danger btn-sm">Cancelar corrida (grátis)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 6: TRACKING ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 6 · Motorista a Caminho</div>
+  <div class="screen-desc">Localização ao vivo 1Hz, ETA atualiza. SOS visível. <span class="req-ref">P-05</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:46</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="ride-header">
+        <div class="avatar">J</div>
+        <div class="ride-header-info">
+          <div class="ride-header-name">João Manuel ★ 4.8</div>
+          <div class="ride-header-sub">Toyota Corolla · Branco · LD-1234-A</div>
+        </div>
+        <div class="ride-header-actions">
+          <button class="icon-btn chat">💬</button>
+          <button class="icon-btn call">📞</button>
+        </div>
+      </div>
+      <div class="map" style="flex:1;">
+        <div class="map-label">A 200m · a chegar</div>
+        <div class="driver-marker" style="top:45%; left:42%;"></div>
+        <div class="pickup-pin" style="top:55%; left:52%;"></div>
+        <div class="sos-fab"><span>SOS</span></div>
+      </div>
+      <div class="bottom-card">
+        <div class="status-pill arrived" style="margin-bottom:10px;">
+          <span class="dot"></span> A CHEGAR · 200m
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <div style="font-size:11px; color:var(--text-3); text-transform:uppercase;">ETA</div>
+            <div style="font-size:24px; font-weight:800; color:var(--primary);">2 min</div>
+          </div>
+          <div style="font-size:12px; color:var(--text-2); text-align:right;">
+            Reconheça o carro:<br>
+            <strong style="color:var(--text);">Toyota Corolla Branco</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 7: DRIVER ARRIVED ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 7 · Motorista Chegou</div>
+  <div class="screen-desc">Janela de 5 min para embarque. Matrícula grande. Taxa no-show após 5 min. <span class="req-ref">P-06</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:48</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div style="padding:16px; text-align:center; background:var(--warning-bg); border-bottom:1px solid #FDE68A;">
+        <div style="font-size:11px; font-weight:700; color:#92400E; text-transform:uppercase;">⚠ O seu motorista chegou</div>
+      </div>
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; background:var(--card); text-align:center;">
+        <div class="timer-ring"><span>4:32</span></div>
+        <div style="font-size:12px; color:var(--text-3); margin-top:8px;">janela de embarque</div>
+        <div style="font-size:18px; font-weight:700; color:var(--text); margin:20px 0 8px;">Vá até ao carro</div>
+        <div style="font-size:12px; color:var(--text-2); margin-bottom:16px;">Procure:</div>
+        <div class="plate-box" style="font-size:24px; padding:6px 18px; margin-bottom:8px;">LD-1234-A</div>
+        <div style="font-size:13px; color:var(--text); font-weight:600;">Toyota Corolla · Branco</div>
+        <div style="font-size:11px; color:var(--text-3); margin-top:24px; max-width:220px;">
+          Após 5 min sem embarque: taxa de no-show Kz 1.000
+        </div>
+        <button class="btn btn-primary btn-sm" style="margin-top:16px; width:auto; padding:0 24px;">💬 Mensagem ao motorista</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 8: IN-TRIP ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 8 · Em Viagem</div>
+  <div class="screen-desc">Rota, ETA ao destino, partilhar viagem. Cancelar escondido. SOS visível. <span class="req-ref">P-07</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:52</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="ride-header">
+        <div class="avatar">J</div>
+        <div class="ride-header-info">
+          <div class="ride-header-name">Em viagem · João ★ 4.8</div>
+          <div class="ride-header-sub">Aeroporto 4 de Fevereiro</div>
+        </div>
+        <div class="ride-header-actions">
+          <button class="icon-btn chat">💬</button>
+          <button class="icon-btn call">📞</button>
+        </div>
+      </div>
+      <div class="map" style="flex:1;">
+        <div class="map-label">Rota · 6.1 km restantes</div>
+        <div class="driver-marker" style="top:40%; left:30%;"></div>
+        <div class="dest-pin" style="top:25%; left:70%;"></div>
+        <div class="route-line-map" style="top:27%; left:33%; height:15%; transform:rotate(20deg);"></div>
+        <div class="sos-fab"><span>SOS</span></div>
+      </div>
+      <div class="bottom-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <div>
+            <div style="font-size:11px; color:var(--text-3); text-transform:uppercase;">Chegada ao destino</div>
+            <div style="font-size:24px; font-weight:800; color:var(--primary);">14 min</div>
+          </div>
+          <div style="font-size:12px; color:var(--text-2); text-align:right;">
+            Comissão<br>
+            <strong style="color:var(--text); font-size:14px;">Kz 2.800</strong>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline btn-sm">📍 Partilhar viagem</button>
+          <button class="btn btn-outline btn-sm">💬 Chat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 9: PAYMENT — MULTICAIXA ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 9 · Pagamento Multicaixa</div>
+  <div class="screen-desc">Deep-link app Multicaixa Express. A aguardar confirmação. <span class="req-ref">P-08</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:08</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="app-header center"><div class="header-title">Pagamento</div></div>
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; background:var(--card);">
+        <div style="width:80px; height:80px; border-radius:20px; background:var(--warning-bg); display:flex; align-items:center; justify-content:center; font-size:36px; margin-bottom:20px;">🏦</div>
+        <div style="font-size:18px; font-weight:700; color:var(--text); margin-bottom:6px;">Multicaixa Express</div>
+        <div style="font-size:13px; color:var(--text-2); margin-bottom:24px; max-width:220px;">
+          A abrir a app Multicaixa Express...<br>
+          Confirme Kz 2.800 lá.
+        </div>
+        <div class="fare-box" style="width:100%; margin-bottom:16px;">
+          <div class="fare-label">A pagar</div>
+          <div><span class="fare-value">2.800</span> <span class="fare-currency">Kz</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-3); margin-bottom:16px;">
+          <div class="spinner" style="border-color:var(--border); border-top-color:var(--primary); width:16px; height:16px;"></div>
+          A aguardar confirmação (≤30s)
+        </div>
+        <button class="btn btn-outline btn-sm">Mudar método de pagamento</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 10: PAYMENT — CARD ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 10 · Pagamento Cartão</div>
+  <div class="screen-desc">Cartão guardado (token Stripe). Cobrança direta. <span class="req-ref">P-08</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:08</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="app-header center"><div class="header-title">Pagamento</div></div>
+      <div style="flex:1; padding:20px 16px; background:var(--card); display:flex; flex-direction:column;">
+        <div class="fare-box" style="margin-bottom:16px;">
+          <div class="fare-label">Total a pagar</div>
+          <div><span class="fare-value">2.800</span> <span class="fare-currency">Kz</span></div>
+        </div>
+        <div style="font-size:11px; font-weight:700; color:var(--text-2); text-transform:uppercase; margin-bottom:8px;">Cartão guardado</div>
+        <div class="pay-method selected" style="margin-bottom:12px;">
+          <div class="pay-icon card">💳</div>
+          <div class="pay-info">
+            <div class="pay-name">Visa •••• 4242</div>
+            <div class="pay-desc">Expira 09/27</div>
+          </div>
+          <div class="pay-radio"></div>
+        </div>
+        <div style="padding:12px; background:var(--info-bg); border-radius:10px; font-size:11px; color:#1E40AF; margin-bottom:16px;">
+          💡 Tokenizado via Stripe. O seu número de cartão não é armazenado.
+        </div>
+        <button class="btn btn-primary" style="margin-top:auto;">Confirmar e pagar Kz 2.800</button>
+        <button class="btn btn-ghost btn-sm" style="margin-top:8px;">+ Adicionar novo cartão</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 11: ADD CARD ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 11 · Adicionar Cartão</div>
+  <div class="screen-desc">Stripe CardInputWidget — entrada manual PERMITIDA. Tokenizado em memória. <span class="req-ref">P-12</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:09</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="app-header">
+        <div class="back-btn">←</div>
+        <div class="header-title">Adicionar cartão</div>
+      </div>
+      <div style="flex:1; padding:20px 16px; background:var(--card); display:flex; flex-direction:column;">
+        <div class="card-input-box focused">
+          <div style="font-size:10px; color:var(--text-3); text-transform:uppercase; margin-bottom:8px;">Número do cartão</div>
+          <div class="card-row">
+            <div class="card-num-dots">4242 4242 4242 ••••</div>
+            <div class="card-brand">VISA</div>
+          </div>
+          <div class="card-meta">
+            <div>
+              <div class="label">Validade</div>
+              <div class="value">09 / 27</div>
+            </div>
+            <div>
+              <div class="label">CVV</div>
+              <div class="value">•••</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+          <div class="pci-badge">🔒 PCI-DSS</div>
+          <div style="font-size:11px; color:var(--text-2);">Tokenizado via Stripe. PAN nunca sai do dispositivo.</div>
+        </div>
+        <div style="font-size:11px; color:var(--text-3); line-height:1.5; margin-bottom:16px;">
+          • O número é tokenizado em memória pelo Stripe SDK<br>
+          • Apenas o token é enviado ao backend<br>
+          • CVV nunca armazenado<br>
+          • Pode remover o cartão a qualquer momento
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; padding:12px; background:var(--surface); border-radius:10px; margin-bottom:16px;">
+          <div class="toggle on"></div>
+          <div style="font-size:12px; font-weight:600; color:var(--text);">Guardar para próximas viagens</div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:auto;">Adicionar cartão</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 12: PAYMENT — CASH ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 12 · Pagamento Dinheiro</div>
+  <div class="screen-desc">Passageiro entrega dinheiro ao motorista, confirma receção. <span class="req-ref">P-08</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:08</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="app-header center"><div class="header-title">Pagamento</div></div>
+      <div style="flex:1; padding:20px 16px; background:var(--card); display:flex; flex-direction:column;">
+        <div class="fare-box" style="margin-bottom:16px;">
+          <div class="fare-label">Entregar ao motorista</div>
+          <div><span class="fare-value">2.800</span> <span class="fare-currency">Kz</span></div>
+          <div class="fare-note">Dinheiro · Kz exato se possível</div>
+        </div>
+        <div style="padding:14px; background:var(--surface); border-radius:10px; margin-bottom:16px;">
+          <div style="font-size:11px; color:var(--text-3); text-transform:uppercase; margin-bottom:6px;">Troco a receber</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:13px; color:var(--text-2);">Se pagar com Kz 5.000</span>
+            <span style="font-size:16px; font-weight:700; color:var(--success);">Kz 2.200</span>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-2); line-height:1.5; margin-bottom:16px;">
+          ⚠ Após entregar o dinheiro, confirme abaixo. O motorista também confirma a receção. Em caso de divergência, a corrida entra em disputa e é revista pela equipa de apoio.
+        </div>
+        <button class="btn btn-success" style="margin-top:auto;">✓ Confirmei — entreguei Kz 2.800</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 13: RATE DRIVER ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 13 · Avaliar Motorista</div>
+  <div class="screen-desc">Após pagamento. Estrelas + tags + gorjeta opcional. <span class="req-ref">P-09</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:10</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div style="flex:1; padding:24px 20px; background:var(--card); display:flex; flex-direction:column; text-align:center;">
+        <div style="font-size:11px; color:var(--text-3); text-transform:uppercase; font-weight:700;">Viagem concluída</div>
+        <div style="font-size:20px; font-weight:800; color:var(--text); margin:6px 0 4px;">Kz 2.800 pagos</div>
+        <div style="font-size:12px; color:var(--text-2); margin-bottom:16px;">Talatona → Aeroporto · 18 min</div>
+        <div class="avatar lg" style="margin:0 auto 8px;">J</div>
+        <div style="font-size:14px; font-weight:700; color:var(--text);">Como foi a viagem com João?</div>
+        <div class="stars">
+          <div class="star-btn active">★</div>
+          <div class="star-btn active">★</div>
+          <div class="star-btn active">★</div>
+          <div class="star-btn active">★</div>
+          <div class="star-btn active">★</div>
+        </div>
+        <div class="tag-row">
+          <div class="tag active">Condução segura</div>
+          <div class="tag active">Pontual</div>
+          <div class="tag">Carro limpo</div>
+          <div class="tag">Simpatia</div>
+          <div class="tag">Rota eficiente</div>
+        </div>
+        <div style="font-size:11px; font-weight:700; color:var(--text-2); text-transform:uppercase; margin:8px 0;">Gorjeta (opcional)</div>
+        <div class="tip-row">
+          <div class="tip-chip">Kz 0</div>
+          <div class="tip-chip">Kz 200</div>
+          <div class="tip-chip active">Kz 500</div>
+          <div class="tip-chip">Kz 1.000</div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:auto;">Submeter avaliação</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 14: CALL ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 14 · Chamada In-App</div>
+  <div class="screen-desc">WebRTC áudio. Número mascarado. Estado reflete fase da corrida. <span class="req-ref">P-11</span></div>
+  <div class="phone">
+    <div class="status-bar" style="background:#0F172A; color:white;"><span>09:45</span><span class="icons" style="color:#94A3B8;">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="call-screen">
+        <div class="call-avatar">J</div>
+        <div class="call-name">João Manuel</div>
+        <div class="call-status-text">Passageiro · A chamar motorista</div>
+        <div class="call-status-text" style="color:#64748B; font-size:11px;">A caminho do embarque</div>
+        <div class="call-timer">02:14</div>
+        <div class="call-encrypted">🔒 Número mascarado · não visível</div>
+        <div class="call-actions">
+          <div style="text-align:center;">
+            <button class="call-btn call-btn-mute">🎤</button>
+            <div class="call-btn-label" style="color:white;">Mudo</div>
+          </div>
+          <div style="text-align:center;">
+            <button class="call-btn call-btn-end">📞</button>
+            <div class="call-btn-label" style="color:white;">Desligar</div>
+          </div>
+          <div style="text-align:center;">
+            <button class="call-btn call-btn-mute">🔊</button>
+            <div class="call-btn-label" style="color:white;">Altifalante</div>
+          </div>
+        </div>
+        <div class="call-privacy-note">
+          A chamada é gravada para segurança. O seu número real não é partilhado com o motorista.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 15: CHAT ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 15 · Chat</div>
+  <div class="screen-desc">MQTT bidirecional. Mensagens rápidas, imagem. Nome mascarado. <span class="req-ref">P-10</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:46</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="ride-header">
+        <div class="back-btn" style="background:rgba(255,255,255,0.15); color:white;">←</div>
+        <div class="ride-header-info">
+          <div class="ride-header-name">Motorista · João</div>
+          <div class="ride-header-sub">Número mascarado · LD-1234-A</div>
+        </div>
+      </div>
+      <div class="chat-list">
+        <div class="chat-msg in">
+          Boa tarde! Estou a caminho.
+          <div class="chat-time">09:44</div>
+        </div>
+        <div class="chat-msg out">
+          Obrigada! Qual a matrícula?
+          <div class="chat-time">09:45</div>
+        </div>
+        <div class="chat-msg in">
+          LD-1234-A · Toyota Corolla branco
+          <div class="chat-time">09:45</div>
+        </div>
+        <div class="chat-msg out">
+          ✅ Já estou no ponto de encontro
+          <div class="chat-time">09:46</div>
+        </div>
+      </div>
+      <div class="chat-quick-row">
+        <div class="chat-quick">Onde está?</div>
+        <div class="chat-quick">A descer agora</div>
+        <div class="chat-quick">Já cheguei</div>
+        <div class="chat-quick">Obrigado!</div>
+      </div>
+      <div class="chat-input-bar">
+        <button class="chat-attach">📎</button>
+        <input class="chat-input" placeholder="Escrever mensagem..." />
+        <button class="chat-send">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 16: TRIP HISTORY ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 16 · Histórico</div>
+  <div class="screen-desc">Viagens passadas com recibo descarregável. Filtro por data. <span class="req-ref">P-13</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:15</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="app-header"><div class="header-title">Histórico de viagens</div></div>
+      <div class="tabs">
+        <div class="tab active">7 dias</div>
+        <div class="tab">30 dias</div>
+        <div class="tab">Este ano</div>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding:12px 16px; background:var(--surface);">
+        <div class="trip-item">
+          <div class="trip-item-head">
+            <div class="trip-date">Hoje · 10:08</div>
+            <div class="trip-fare">Kz 2.800</div>
+          </div>
+          <div class="trip-route">
+            <div class="dots">
+              <div class="dot-s pickup"></div>
+              <div class="line-s"></div>
+              <div class="dot-s dest"></div>
+            </div>
+            <div class="addrs">
+              <div class="addr">Talatona</div>
+              <div class="addr-sub">→ Aeroporto 4 de Fevereiro</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:11px;">
+            <span style="color:var(--text-3);">João ★ 5 · Dinheiro</span>
+            <span style="color:var(--primary); font-weight:600;">📄 Recibo</span>
+          </div>
+        </div>
+        <div class="trip-item">
+          <div class="trip-item-head">
+            <div class="trip-date">Ontem · 18:32</div>
+            <div class="trip-fare">Kz 1.450</div>
+          </div>
+          <div class="trip-route">
+            <div class="dots">
+              <div class="dot-s pickup"></div>
+              <div class="line-s"></div>
+              <div class="dot-s dest"></div>
+            </div>
+            <div class="addrs">
+              <div class="addr">Miramar</div>
+              <div class="addr-sub">→ Belas Shopping</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:11px;">
+            <span style="color:var(--text-3);">Pedro ★ 4 · Cartão •••• 4242</span>
+            <span style="color:var(--primary); font-weight:600;">📄 Recibo</span>
+          </div>
+        </div>
+        <div class="trip-item">
+          <div class="trip-item-head">
+            <div class="trip-date">12 Nov · 08:15</div>
+            <div class="trip-fare">Kz 3.200</div>
+          </div>
+          <div class="trip-route">
+            <div class="dots">
+              <div class="dot-s pickup"></div>
+              <div class="line-s"></div>
+              <div class="dot-s dest"></div>
+            </div>
+            <div class="addrs">
+              <div class="addr">Casa</div>
+              <div class="addr-sub">→ Trabalho (Talatona)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 17: TRIP DETAIL + RECEIPT ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 17 · Detalhe + Recibo</div>
+  <div class="screen-desc">Detalhe da viagem, decomposição de preço, recibo AGT. <span class="req-ref">P-13 / P-19</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:16</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="app-header">
+        <div class="back-btn">←</div>
+        <div class="header-title">Detalhe da viagem</div>
+      </div>
+      <div style="flex:1; overflow-y:auto; background:var(--card);">
+        <div style="padding:16px; border-bottom:1px solid var(--border);">
+          <div style="font-size:11px; color:var(--text-3);">15 Nov 2026 · 09:43 → 10:08</div>
+          <div class="route" style="margin-top:8px;">
+            <div class="route-dots">
+              <div class="route-dot pickup"></div>
+              <div class="route-line"></div>
+              <div class="route-dot dest"></div>
+            </div>
+            <div class="route-info" style="padding-bottom:0;">
+              <div class="route-address">Talatona</div>
+              <div class="route-meta">Rua Comandante Valódia</div>
+              <div class="route-address" style="margin-top:8px;">Aeroporto 4 de Fevereiro</div>
+              <div class="route-meta">Terminal de Partidas</div>
+            </div>
+          </div>
+        </div>
+        <div style="padding:16px; border-bottom:1px solid var(--border);">
+          <div style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; margin-bottom:8px;">Motorista</div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="avatar">J</div>
+            <div>
+              <div style="font-size:14px; font-weight:600;">João Manuel ★ 4.8</div>
+              <div style="font-size:11px; color:var(--text-3);">Toyota Corolla · LD-1234-A</div>
+            </div>
+          </div>
+        </div>
+        <div style="padding:16px; border-bottom:1px solid var(--border);">
+          <div style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; margin-bottom:8px;">Recibo</div>
+          <div class="receipt-line"><span class="label">Tarifa base</span><span class="value">Kz 1.500</span></div>
+          <div class="receipt-line"><span class="label">Distância (8.2 km)</span><span class="value">Kz 980</span></div>
+          <div class="receipt-line"><span class="label">Tempo (25 min)</span><span class="value">Kz 320</span></div>
+          <div class="receipt-line total"><span class="label">Total</span><span class="value">Kz 2.800</span></div>
+          <div style="font-size:10px; color:var(--text-3); margin-top:8px;">
+            NIF: 5417...301 · Recibo AGT #{'{{'}}AGT-CODE{{'}}'}<br>
+            Pago: Dinheiro
+          </div>
+        </div>
+        <div style="padding:16px;">
+          <button class="btn btn-outline">📄 Descarregar recibo (PDF)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 18: PROFILE ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 18 · Perfil</div>
+  <div class="screen-desc">Nome, telefone, lugares guardados, contactos de emergência. <span class="req-ref">P-14</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:20</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="app-header"><div class="header-title">Perfil</div></div>
+      <div style="flex:1; overflow-y:auto; background:var(--card);">
+        <div style="padding:20px 16px; text-align:center; border-bottom:1px solid var(--border);">
+          <div class="avatar lg" style="margin:0 auto 8px;">A</div>
+          <div style="font-size:16px; font-weight:700;">Ana Silva</div>
+          <div style="font-size:12px; color:var(--text-3);">+244 923 456 789</div>
+          <button class="btn btn-outline btn-sm" style="width:auto; margin-top:8px; padding:0 20px;">Editar perfil</button>
+        </div>
+        <div style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; padding:12px 16px 4px;">Lugares guardados</div>
+        <div class="list-item">
+          <div class="list-icon">🏠</div>
+          <div class="list-body"><div class="list-title">Casa</div><div class="list-sub">Talatona · Rua Comandante Valódia</div></div>
+          <div class="list-chevron">›</div>
+        </div>
+        <div class="list-item">
+          <div class="list-icon">💼</div>
+          <div class="list-body"><div class="list-title">Trabalho</div><div class="list-sub">Talatona · Convention Centre</div></div>
+          <div class="list-chevron">›</div>
+        </div>
+        <div class="list-item">
+          <div class="list-icon">+</div>
+          <div class="list-body"><div class="list-title" style="color:var(--primary);">Adicionar lugar</div></div>
+        </div>
+        <div style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; padding:12px 16px 4px; background:var(--surface);">Contactos de emergência</div>
+        <div class="list-item" style="background:var(--surface);">
+          <div class="list-icon">👤</div>
+          <div class="list-body"><div class="list-title">Maria Silva</div><div class="list-sub">+244 912 345 678 · Mãe</div></div>
+          <div class="list-chevron">›</div>
+        </div>
+        <div class="list-item" style="background:var(--surface);">
+          <div class="list-icon">+</div>
+          <div class="list-body"><div class="list-title" style="color:var(--primary);">Adicionar contacto</div><div class="list-sub">2 de 3</div></div>
+        </div>
+        <div class="list-item">
+          <div class="list-icon">💳</div>
+          <div class="list-body"><div class="list-title">Métodos de pagamento</div><div class="list-sub">1 cartão · Dinheiro</div></div>
+          <div class="list-chevron">›</div>
+        </div>
+        <div class="list-item">
+          <div class="list-icon">🌐</div>
+          <div class="list-body"><div class="list-title">Idioma</div><div class="list-sub">Português (Angola)</div></div>
+          <div class="list-chevron">›</div>
+        </div>
+        <div class="list-item">
+          <div class="list-icon">↪</div>
+          <div class="list-body"><div class="list-title" style="color:var(--danger);">Terminar sessão</div></div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div>Início</div>
+        <div class="nav-item active"><div class="nav-icon">📋</div>Histórico</div>
+        <div class="nav-item active"><div class="nav-icon">👤</div>Perfil</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 19: PAYMENT METHODS ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 19 · Métodos de Pagamento</div>
+  <div class="screen-desc">Lista de cartões + Multicaixa. Adicionar cartão (manual, Stripe). <span class="req-ref">P-12</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:21</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="app-header">
+        <div class="back-btn">←</div>
+        <div class="header-title">Métodos de pagamento</div>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding:16px; background:var(--card);">
+        <div style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; margin-bottom:8px;">Padrão</div>
+        <div class="pay-method selected" style="margin-bottom:16px;">
+          <div class="pay-icon card">💳</div>
+          <div class="pay-info">
+            <div class="pay-name">Visa •••• 4242</div>
+            <div class="pay-desc">Expira 09/27 · Padrão</div>
+          </div>
+          <div class="pay-radio"></div>
+        </div>
+        <div style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; margin-bottom:8px;">Outros</div>
+        <div class="pay-method" style="margin-bottom:8px;">
+          <div class="pay-icon ref">🏦</div>
+          <div class="pay-info">
+            <div class="pay-name">Multicaixa Express</div>
+            <div class="pay-desc">Conta BAI · Ligada</div>
+          </div>
+        </div>
+        <div class="pay-method" style="margin-bottom:16px;">
+          <div class="pay-icon cash">💵</div>
+          <div class="pay-info">
+            <div class="pay-name">Dinheiro</div>
+            <div class="pay-desc">Pagar ao motorista</div>
+          </div>
+        </div>
+        <button class="btn btn-outline" style="margin-bottom:12px;">+ Adicionar cartão</button>
+        <div style="padding:12px; background:var(--success-bg); border-radius:10px; display:flex; align-items:center; gap:8px;">
+          <div class="pci-badge">🔒 PCI-DSS</div>
+          <div style="font-size:10px; color:#065F46; flex:1;">Tokenizado via Stripe. PAN nunca armazenado.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 20: SOS ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 20 · SOS / Emergência</div>
+  <div class="screen-desc">Partilhar viagem, ligar 110/112, SOS silencioso. <span class="req-ref">P-16</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:55</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div style="background:var(--danger); color:white; padding:16px; text-align:center;">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; opacity:0.9;">⚠ Emergência</div>
+        <div style="font-size:18px; font-weight:800; margin-top:2px;">Viagem em curso</div>
+        <div style="font-size:12px; opacity:0.85; margin-top:2px;">João · LD-1234-A · Talatona → Aeroporto</div>
+      </div>
+      <div style="flex:1; background:var(--card); display:flex; flex-direction:column;">
+        <div class="sheet-row">
+          <div class="sheet-icon info">📍</div>
+          <div class="sheet-body">
+            <div class="sheet-title">Partilhar viagem agora</div>
+            <div class="sheet-desc">Enviar link vivo a 2 contactos de emergência</div>
+          </div>
+          <div class="list-chevron">›</div>
+        </div>
+        <div class="sheet-row">
+          <div class="sheet-icon danger">📞</div>
+          <div class="sheet-body">
+            <div class="sheet-title">Ligar 110</div>
+            <div class="sheet-desc">Polícia Nacional de Angola</div>
+          </div>
+          <div class="list-chevron">›</div>
+        </div>
+        <div class="sheet-row">
+          <div class="sheet-icon danger">📞</div>
+          <div class="sheet-body">
+            <div class="sheet-title">Ligar 112</div>
+            <div class="sheet-desc">Emergência médica</div>
+          </div>
+          <div class="list-chevron">›</div>
+        </div>
+        <div class="sheet-row">
+          <div class="sheet-icon warn">🤫</div>
+          <div class="sheet-body">
+            <div class="sheet-title">SOS silencioso</div>
+            <div class="sheet-desc">Partilha localização sem alterar o ecrã (toque longo)</div>
+          </div>
+          <div class="list-chevron">›</div>
+        </div>
+        <div style="padding:16px; margin-top:auto;">
+          <div style="font-size:11px; color:var(--text-3); text-align:center;">
+            Partilha automática ativada para Maria Silva quando a viagem começou.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 21: BLOCK / REPORT ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 21 · Bloquear / Reportar</div>
+  <div class="screen-desc">Bloquear motorista (sem match futuro) + reportar categoria. <span class="req-ref">P-17</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:11</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="app-header">
+        <div class="back-btn">←</div>
+        <div class="header-title">Reportar motorista</div>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding:16px; background:var(--card);">
+        <div style="display:flex; align-items:center; gap:10px; padding:12px; background:var(--surface); border-radius:10px; margin-bottom:16px;">
+          <div class="avatar">J</div>
+          <div>
+            <div style="font-size:14px; font-weight:600;">João Manuel ★ 4.8</div>
+            <div style="font-size:11px; color:var(--text-3);">Viagem de hoje · 10:08</div>
+          </div>
+        </div>
+        <div style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; margin-bottom:8px;">Motivo</div>
+        <div class="tag-row" style="justify-content:flex-start;">
+          <div class="tag active">Conduta inadequada</div>
+          <div class="tag">Conduta perigosa</div>
+          <div class="tag">Assédio</div>
+          <div class="tag">Cobrança incorreta</div>
+          <div class="tag">Outro</div>
+        </div>
+        <div class="input-group" style="margin-top:12px;">
+          <div class="input-label">Descrição (opcional)</div>
+          <div class="input-field" style="height:80px; align-items:flex-start; padding-top:10px;">
+            <input type="text" placeholder="Descreva o que aconteceu..." style="width:100%;">
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:12px; background:var(--danger-bg); border-radius:10px; margin-bottom:16px;">
+          <div class="toggle on"></div>
+          <div>
+            <div style="font-size:13px; font-weight:600; color:#991B1B;">Bloquear motorista</div>
+            <div style="font-size:11px; color:var(--text-2);">Não voltar a fazer match com João</div>
+          </div>
+        </div>
+        <button class="btn btn-danger">Submeter reporte</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 22: OFFLINE ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 22 · Sem Rede</div>
+  <div class="screen-desc">Viagem preservada, reconexão automática. Estado sincroniza. <span class="req-ref">P-18</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>09:58</span><span class="icons">📵 🔋</span></div>
+    <div class="screen-body">
+      <div class="offline-banner">
+        <div class="spinner"></div>
+        Sem rede — a viagem continua, a tentar reconectar...
+      </div>
+      <div class="ride-header">
+        <div class="avatar">J</div>
+        <div class="ride-header-info">
+          <div class="ride-header-name">Em viagem · João</div>
+          <div class="ride-header-sub">Aeroporto 4 de Fevereiro</div>
+        </div>
+      </div>
+      <div class="map" style="flex:1; filter:grayscale(0.5);">
+        <div class="map-label">Rota guardada offline</div>
+        <div class="driver-marker" style="top:40%; left:35%;"></div>
+        <div class="dest-pin" style="top:25%; left:65%;"></div>
+        <div class="route-line-map" style="top:27%; left:37%; height:15%; transform:rotate(20deg);"></div>
+      </div>
+      <div class="bottom-card">
+        <div style="font-size:11px; color:var(--text-3); text-transform:uppercase;">Estado guardado</div>
+        <div style="font-size:14px; font-weight:600; color:var(--text); margin-bottom:12px;">
+          ✓ Localização do motorista (última: 09:57)<br>
+          ✓ Rota preservada<br>
+          ✓ Mensagens por enviar (1)<br>
+          ✓ Pagamento pendente (será cobrado ao reconectar)
+        </div>
+        <div style="font-size:11px; color:var(--text-3);">
+          A reconectar automaticamente (1s, 2s, 4s, 8s...)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 23: RECEIPT DOWNLOAD ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 23 · Recibo AGT</div>
+  <div class="screen-desc">Recibo descarregado com código AGT + QR. Conformidade fiscal. <span class="req-ref">P-19</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:17</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="app-header">
+        <div class="back-btn">←</div>
+        <div class="header-title">Recibo</div>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding:20px 16px; background:var(--card);">
+        <div style="border:1.5px solid var(--border); border-radius:12px; padding:16px;">
+          <div style="text-align:center; margin-bottom:12px;">
+            <div style="font-size:14px; font-weight:800; color:var(--primary);">Boa Viagem</div>
+            <div style="font-size:10px; color:var(--text-3);">NIF 5417...301 · Luanda</div>
+          </div>
+          <div style="border-top:1px dashed var(--border); border-bottom:1px dashed var(--border); padding:8px 0; text-align:center; margin-bottom:12px;">
+            <div style="font-size:10px; color:var(--text-3); text-transform:uppercase;">Recibo AGT</div>
+            <div style="font-size:16px; font-weight:800; color:var(--text); font-family:monospace;">#AGT-2026-11-15-02847</div>
+          </div>
+          <div class="receipt-line"><span class="label">Passageiro</span><span class="value">Ana Silva</span></div>
+          <div class="receipt-line"><span class="label">Data</span><span class="value">15/11/2026 10:08</span></div>
+          <div class="receipt-line"><span class="label">Motorista</span><span class="value">João Manuel</span></div>
+          <div class="receipt-line"><span class="label">Viatura</span><span class="value">LD-1234-A</span></div>
+          <div class="receipt-line"><span class="label">Percurso</span><span class="value">8.2 km · 25 min</span></div>
+          <div class="receipt-line total"><span class="label">Total</span><span class="value">Kz 2.800</span></div>
+          <div class="receipt-line"><span class="label">Pagamento</span><span class="value">Dinheiro</span></div>
+          <div style="text-align:center; margin-top:16px;">
+            <div style="width:80px; height:80px; background:var(--text); margin:0 auto; border-radius:6px; display:flex; align-items:center; justify-content:center; color:white; font-size:9px;">QR CODE</div>
+            <div style="font-size:10px; color:var(--text-3); margin-top:6px;">Verifique em sifp.minfin.gov.ao</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:16px;">📄 Guardar PDF</button>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px;">📧 Enviar por email</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 24: PROMOTIONS ============ -->
+<div class="screen-card">
+  <div class="screen-label">Ecrã 24 · Promoções</div>
+  <div class="screen-desc">Código de convite, promos ativas, código de referência. <span class="req-ref">P-15</span></div>
+  <div class="phone">
+    <div class="status-bar"><span>10:22</span><span class="icons">📶 4G 🔋</span></div>
+    <div class="screen-body">
+      <div class="app-header">
+        <div class="back-btn">←</div>
+        <div class="header-title">Promoções</div>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding:16px; background:var(--card);">
+        <div style="padding:16px; background:linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius:14px; color:white; margin-bottom:16px;">
+          <div style="font-size:11px; opacity:0.85; text-transform:uppercase;">Convide amigos</div>
+          <div style="font-size:16px; font-weight:700; margin:4px 0;">Ganhe Kz 500 por amigo</div>
+          <div style="font-size:12px; opacity:0.85; margin-bottom:12px;">Na primeira viagem de cada amigo convidado</div>
+          <div style="background:rgba(255,255,255,0.15); border:1px dashed rgba(255,255,255,0.4); border-radius:8px; padding:8px 12px; text-align:center; font-size:18px; font-weight:800; letter-spacing:1px;">
+            OLA-ABC123
+          </div>
+          <button class="btn btn-ghost btn-sm" style="color:white; border:1px solid rgba(255,255,255,0.3); margin-top:10px;">Partilhar código</button>
+        </div>
+        <div style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; margin-bottom:8px;">Promoções ativas</div>
+        <div class="list-item" style="border:1px solid var(--border); border-radius:10px; margin-bottom:8px;">
+          <div class="list-icon" style="background:var(--success-bg); color:var(--success);">✓</div>
+          <div class="list-body">
+            <div class="list-title">Bem-vindo</div>
+            <div class="list-sub">Kz 500 de desconto · expira 15/12</div>
+          </div>
+          <div class="list-right"><div class="amount">Kz 500</div></div>
+        </div>
+        <div style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; margin:16px 0 8px;">Tem um código?</div>
+        <div class="input-group">
+          <div class="input-field"><input type="text" placeholder="OLAPROMO" /></div>
+        </div>
+        <button class="btn btn-primary btn-sm">Aplicar código</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /screens -->
+
+</body>
+</html>
