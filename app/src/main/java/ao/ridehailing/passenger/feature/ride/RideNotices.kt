@@ -93,8 +93,8 @@ object RideNotices {
         return RideSnapshot(
             id = rideId,
             phase = phase,
-            pickup = Place("pickup", value(json, "pickupAddress").orEmpty(), number(json, "pickupLat"), number(json, "pickupLng")),
-            destination = Place("destination", value(json, "destinationAddress").orEmpty(), number(json, "destLat"), number(json, "destLng")),
+            pickup = Place("pickup", value(json, "pickupAddress").orEmpty(), coord(json, "pickupLat"), coord(json, "pickupLng")),
+            destination = Place("destination", value(json, "destinationAddress").orEmpty(), coord(json, "destLat"), coord(json, "destLng")),
             fareMinKz = fare,
             fareMaxKz = fare,
             etaMin = eta,
@@ -110,7 +110,9 @@ object RideNotices {
         )
     }
 
-    private fun number(json: String, name: String) = value(json, name)?.toDoubleOrNull() ?: 0.0
+    fun number(json: String, name: String) = value(json, name)?.toDoubleOrNull()
+
+    private fun coord(json: String, name: String) = number(json, name) ?: 0.0
 
     private fun value(json: String, name: String): String? {
         val key = "\"$name\""

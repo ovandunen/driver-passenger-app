@@ -13,8 +13,9 @@ class MqttConnectionManager(
     private val scope: CoroutineScope,
     private val brokerHost: () -> String = { "" },
     private val brokerPort: () -> Int = { 0 },
-    private val username: String = "",
-    private val password: String = "",
+    private val tls: () -> Boolean = { false },
+    private val username: () -> String = { "" },
+    private val password: () -> String = { "" },
     private val certPin: String = "",
 ) {
     private var config: MqttConfig? = null
@@ -57,9 +58,9 @@ class MqttConnectionManager(
     fun brokerConfig(passengerId: String): MqttConfig = MqttConfig(
         host = brokerHost(),
         port = brokerPort(),
-        tls = false,
-        username = username,
-        password = password,
+        tls = tls(),
+        username = username(),
+        password = password(),
         clientId = "passenger-$passengerId",
         willTopic = PassengerTopics.status(passengerId),
         willBody = PresenceBody.offline(),
@@ -75,6 +76,7 @@ class MqttConnectionManager(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
+            ready = false
             retry()
         }
     }

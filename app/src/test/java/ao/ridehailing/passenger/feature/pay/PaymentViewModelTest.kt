@@ -57,10 +57,10 @@ class PaymentViewModelTest {
     }
 
     @Test
-    fun noShowFeeIsOneThousand() = vmTest {
+    fun noShowHasNoFee() = vmTest {
         val model = pay()
         model.onNoShow()
-        assertEquals("Kz 1.000", model.state.value.amountLabel)
+        assertEquals("Kz 0", model.state.value.amountLabel)
         assertTrue(model.state.value.noShow)
     }
 

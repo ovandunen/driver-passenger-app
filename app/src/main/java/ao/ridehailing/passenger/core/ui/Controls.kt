@@ -156,10 +156,10 @@ fun Hint(text: String, error: Boolean = false) {
 @Composable
 fun OtpBoxes(code: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        repeat(6) { index ->
+        repeat(4) { index ->
             val char = code.getOrNull(index)?.toString() ?: ""
             val filled = char.isNotEmpty()
-            val active = index == code.length && code.length < 6
+            val active = index == code.length && code.length < 4
             val shape = RoundedCornerShape(10.dp)
             Box(
                 Modifier

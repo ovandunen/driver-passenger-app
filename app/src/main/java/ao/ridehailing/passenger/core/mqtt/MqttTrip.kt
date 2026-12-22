@@ -31,10 +31,18 @@ class MqttRideHail @Inject constructor(
 class MqttPaymentNotice @Inject constructor(
     private val mqtt: MqttConnectionManager,
     private val rides: RideSync,
+    private val tokens: TokenStore,
 ) : PaymentNotice {
     override suspend fun paid(rideId: String, method: String, amountKz: Long) {
         if (rideId.isBlank()) return
         rides.passengerConfirmed(rideId)
-        mqtt.publish(PassengerTopics.payment(rideId), paymentBody(rideId, method, amountKz), MqttQos.AT_LEAST_ONCE)
+        val snapshot = rides.ride.value?.snapshot
+        val driverId = snapshot?.driver?.id.orEmpty()
+        val passengerId = tokens.passengerId().orEmpty()
+        mqtt.publish(
+            PassengerTopics.payment(rideId),
+            paymentBody(rideId, method, amountKz, driverId, passengerId),
+            MqttQos.AT_LEAST_ONCE,
+        )
     }
 }

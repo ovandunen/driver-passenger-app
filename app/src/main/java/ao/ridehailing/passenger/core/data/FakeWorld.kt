@@ -9,7 +9,7 @@ import ao.ridehailing.passenger.core.model.TripDetail
 
 @javax.inject.Singleton
 class FakeWorld @javax.inject.Inject constructor() {
-    var otpCode: String = "123456"
+    var otpCode: String = "1234"
     var otpFailureCode: String = ""
     var requestFailureCode: String = ""
     var cardFails: Boolean = false

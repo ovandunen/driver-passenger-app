@@ -143,9 +143,9 @@ fun OtpScreen(onDone: () -> Unit, onOnboarding: () -> Unit, model: AuthViewModel
             )
         }
         state.error?.let { Hint(it, error = true) }
-        val ready = state.code.length == 6
+        val ready = state.code.length == 4
         AppButton(
-            if (ready) "Verificar" else "Verificar (${state.code.length}/6)",
+            if (ready) "Verificar" else "Verificar (${state.code.length}/4)",
             { if (ready) model.onCodeChanged(state.code) },
             Modifier.padding(top = 24.dp),
             enabled = ready,

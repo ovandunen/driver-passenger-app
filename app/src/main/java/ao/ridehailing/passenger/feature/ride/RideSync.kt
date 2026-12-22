@@ -43,12 +43,40 @@ class RideSync @Inject constructor(
                     val rideId = message.body.substringAfter("\"rideId\":\"").substringBefore("\"")
                     if (rideId.isNotBlank() && !rideId.contains("+")) calls.value = rideId
                 }
+                if (message.topic.endsWith("/location")) {
+                    val current = rides.value ?: return@collect
+                    val lat = RideNotices.number(message.body, "driverLat")
+                        ?: RideNotices.number(message.body, "lat")
+                    val lng = RideNotices.number(message.body, "driverLng")
+                        ?: RideNotices.number(message.body, "lng")
+                    if (lat != null && lng != null) {
+                        rides.value = current.copy(
+                            snapshot = current.snapshot.copy(driverLat = lat, driverLng = lng),
+                        )
+                    }
+                    return@collect
+                }
                 val notice = RideNotices.parse(message.body) ?: return@collect
                 if (RideNotices.reopensPay(rides.value, notice)) return@collect
                 if (notice.paymentStatus != null) {
                     payments.value = notice.paymentStatus
                 }
-                rides.value = notice
+                val previous = rides.value
+                rides.value = if (
+                    previous != null &&
+                    previous.snapshot.id == notice.snapshot.id &&
+                    notice.snapshot.driverLat == null &&
+                    previous.snapshot.driverLat != null
+                ) {
+                    notice.copy(
+                        snapshot = notice.snapshot.copy(
+                            driverLat = previous.snapshot.driverLat,
+                            driverLng = previous.snapshot.driverLng,
+                        ),
+                    )
+                } else {
+                    notice
+                }
             }
         }
     }

@@ -47,8 +47,15 @@ import ao.ridehailing.passenger.core.ui.theme.Primary
 import ao.ridehailing.passenger.core.ui.theme.PrimaryLight
 
 @Composable
-fun ReportScreen(onDone: () -> Unit, model: ReportDriverViewModel = hiltViewModel()) {
+fun ReportScreen(
+    onDone: () -> Unit,
+    model: ReportDriverViewModel = hiltViewModel(),
+    sync: ao.ridehailing.passenger.feature.ride.RideSyncViewModel = hiltViewModel(),
+) {
     val state by model.state.collectAsStateWithLifecycle()
+    val notice by sync.ride.collectAsStateWithLifecycle()
+    val rideId = notice?.snapshot?.id.orEmpty()
+    val driverId = notice?.snapshot?.driver?.id.orEmpty()
     var category by remember { mutableStateOf(Copy.reportCategories.first()) }
     var description by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().background(Card)) {
@@ -88,7 +95,7 @@ fun ReportScreen(onDone: () -> Unit, model: ReportDriverViewModel = hiltViewMode
                 Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(10.dp)).background(DangerBg).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AppToggle(state.blocked) { if (it) model.block("D-22") else model.unblock("D-22") }
+                AppToggle(state.blocked) { if (it) model.block(driverId) else model.unblock(driverId) }
                 Column(Modifier.padding(start = 12.dp)) {
                     Text("Bloquear motorista", color = DangerInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Text("Não voltar a fazer match", color = Ink2, fontSize = 11.sp)
@@ -96,7 +103,7 @@ fun ReportScreen(onDone: () -> Unit, model: ReportDriverViewModel = hiltViewMode
             }
             state.error?.let { Text(it, color = Danger, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp)) }
             if (state.sent) Text("Reporte enviado", color = Primary, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
-            AppButton("Submeter reporte", { model.submit("R-100", "D-22", category, description) }, Modifier.padding(top = 16.dp), kind = BtnKind.Danger)
+            AppButton("Submeter reporte", { model.submit(rideId, driverId, category, description) }, Modifier.padding(top = 16.dp), kind = BtnKind.Danger)
             if (state.sent) AppButton("Concluir", onDone, Modifier.padding(top = 8.dp), kind = BtnKind.Outline, small = true)
         }
     }

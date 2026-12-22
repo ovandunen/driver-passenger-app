@@ -57,9 +57,9 @@ class AuthViewModel @Inject constructor(
     }
 
     fun onCodeChanged(raw: String) {
-        val code = raw.filter(Char::isDigit).take(6)
+        val code = raw.filter(Char::isDigit).take(4)
         setState(currentState.copy(code = code))
-        if (code.length == 6) verify(code)
+        if (code.length == 4) verify(code)
     }
 
     fun resend(now: Long) {

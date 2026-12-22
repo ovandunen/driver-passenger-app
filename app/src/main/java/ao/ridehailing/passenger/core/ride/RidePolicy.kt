@@ -27,18 +27,14 @@ object RideProgress {
 }
 
 object CancelPolicy {
-    const val NO_SHOW_KZ = 1_000L
-    private const val WINDOW_MS = 5 * 60 * 1000L
+    const val NO_SHOW_KZ = 0L
 
     fun visible(phase: RidePhase): Boolean = phase == RidePhase.REQUESTED ||
         phase == RidePhase.MATCHED ||
         phase == RidePhase.EN_ROUTE ||
         phase == RidePhase.ARRIVED
 
-    fun feeKz(phase: RidePhase, arrivedAtMs: Long?, now: Long): Long {
-        if (phase != RidePhase.ARRIVED || arrivedAtMs == null) return 0
-        return if (now - arrivedAtMs > WINDOW_MS) NO_SHOW_KZ else 0
-    }
+    fun feeKz(phase: RidePhase, arrivedAtMs: Long?, now: Long): Long = 0L
 }
 
 object Proximity {

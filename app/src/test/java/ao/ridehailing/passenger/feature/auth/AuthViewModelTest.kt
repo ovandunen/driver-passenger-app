@@ -65,7 +65,7 @@ class AuthViewModelTest {
         model.onLocalChanged("923000111")
         model.sendOtp()
         advanceUntilIdle()
-        model.onCodeChanged("123456")
+        model.onCodeChanged("1234")
         advanceUntilIdle()
         assertEquals("done", model.state.value.step)
         assertEquals("tok", tokens.token())
@@ -77,7 +77,7 @@ class AuthViewModelTest {
         model.onLocalChanged("923000111")
         model.sendOtp()
         advanceUntilIdle()
-        model.onCodeChanged("000000")
+        model.onCodeChanged("0000")
         advanceUntilIdle()
         assertEquals("otp", model.state.value.step)
         assertEquals("Código inválido", model.state.value.error)
@@ -110,7 +110,7 @@ private class ScriptedAuth : AuthRepository {
     }
 
     override suspend fun verifyOtp(phone: String, code: String): NetworkResult<Session> {
-        if (code != "123456") return NetworkResult.Failure("Código inválido")
+        if (code != "1234") return NetworkResult.Failure("Código inválido")
         return NetworkResult.Success(Session("tok", "P-1", "2099-01-01T00:00:00Z", false))
     }
 

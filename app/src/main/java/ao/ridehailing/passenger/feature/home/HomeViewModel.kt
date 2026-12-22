@@ -1,20 +1,13 @@
 package ao.ridehailing.passenger.feature.home
 
 import androidx.lifecycle.viewModelScope
-import ao.ridehailing.passenger.BuildConfig
 import ao.ridehailing.passenger.core.architecture.BaseViewModel
-import ao.ridehailing.passenger.phase1.AddressGeocode
 import ao.ridehailing.passenger.core.data.DevFlags
 import ao.ridehailing.passenger.core.data.HomeRepository
 import ao.ridehailing.passenger.core.data.TripDraft
 import ao.ridehailing.passenger.core.model.Place
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
 import javax.inject.Inject
 
 data class HomeUi(
@@ -84,14 +77,7 @@ class HomeViewModel @Inject constructor(
                 onChosen()
                 return@launch
             }
-            setState(currentState.copy(hint = "A procurar \"$query\"…"))
-            val found = withContext(Dispatchers.IO) { geocode(query) }
-            if (found == null) {
-                setState(currentState.copy(hint = "Sem resultados para \"$query\""))
-            } else {
-                selectPlace(found)
-                onChosen()
-            }
+            setState(currentState.copy(hint = "Sem resultados para \"$query\""))
         }
     }
 
@@ -111,24 +97,6 @@ class HomeViewModel @Inject constructor(
         "home" -> "casa"
         "airport" -> "aeroporto"
         else -> query
-    }
-
-    private fun geocode(query: String): Place? {
-        val encoded = URLEncoder.encode(query, "UTF-8")
-        val root = BuildConfig.BACKEND_BASE_URL.trimEnd('/')
-        val connection = (URL("$root/places?q=$encoded").openConnection() as HttpURLConnection).apply {
-            connectTimeout = 5000
-            readTimeout = 5000
-            setRequestProperty("Accept", "application/json")
-        }
-        return try {
-            val body = connection.inputStream.bufferedReader().use { it.readText() }
-            if (connection.responseCode >= 400) null else AddressGeocode.read(body)
-        } catch (_: Exception) {
-            null
-        } finally {
-            connection.disconnect()
-        }
     }
 
     fun movePickup(lat: Double, lng: Double) {

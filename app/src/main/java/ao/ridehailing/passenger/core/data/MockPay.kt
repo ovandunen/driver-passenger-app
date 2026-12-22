@@ -8,7 +8,7 @@ import javax.inject.Singleton
 
 @Singleton
 class MockPay @Inject constructor(private val world: FakeWorld) : PayRepository {
-    override suspend fun charge(rideId: String, token: String, requestId: String): NetworkResult<String> {
+    override suspend fun charge(rideId: String, token: String, requestId: String, amountKz: Long): NetworkResult<String> {
         if (world.offline) {
             world.paymentRetries += requestId
             return NetworkResult.Failure("offline")

@@ -90,7 +90,7 @@ class PaymentViewModel @Inject constructor(
             return
         }
         viewModelScope.launch {
-            when (val result = pay.charge(rideId, card, UUID.randomUUID().toString())) {
+            when (val result = pay.charge(rideId, card, UUID.randomUUID().toString(), currentState.amountKz)) {
                 is NetworkResult.Success -> {
                     setState(currentState.copy(confirmed = true, settledByPassenger = true, error = null, method = "CARD"))
                     notice.paid(rideId, "CARD", currentState.amountKz)
