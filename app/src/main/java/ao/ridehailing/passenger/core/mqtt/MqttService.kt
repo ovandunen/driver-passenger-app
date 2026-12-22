@@ -11,6 +11,7 @@ import ao.ridehailing.passenger.R
 import ao.ridehailing.passenger.di.AppScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -23,7 +24,12 @@ class MqttService : Service() {
     override fun onCreate() {
         super.onCreate()
         manager.listen()
-        scope.launch { online.start(null) }
+        scope.launch {
+            while (true) {
+                if (!manager.isReady()) online.start(null)
+                delay(1_000)
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

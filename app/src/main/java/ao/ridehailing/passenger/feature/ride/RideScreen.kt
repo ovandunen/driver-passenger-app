@@ -69,6 +69,11 @@ fun RideScreen(
         assigned.show(current.snapshot)
         inTrip.show(current.snapshot)
         tracking.onPhase(current.snapshot.phase)
+        val driverLat = current.snapshot.driverLat
+        val driverLng = current.snapshot.driverLng
+        if (driverLat != null && driverLng != null) {
+            tracking.onLocation(driverLat, driverLng, current.snapshot.pickup.lat, current.snapshot.pickup.lng)
+        }
         val driverCard = current.snapshot.driver
         if (driverCard != null && current.snapshot.phase == RidePhase.ARRIVED) {
             arrived.onArrived(driverCard.plate, current.snapshot.arrivedAtMs ?: System.currentTimeMillis(), System.currentTimeMillis())

@@ -1,12 +1,15 @@
 package ao.ridehailing.passenger
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import ao.ridehailing.passenger.core.mqtt.MqttEndpointStore
 import ao.ridehailing.passenger.core.mqtt.MqttExtras
@@ -35,6 +38,19 @@ class MainActivity : ComponentActivity() {
         applyBroker(intent)
         rides.ride.value
         scope.launch { mirror.purge(System.currentTimeMillis()) }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ),
+                1,
+            )
+        }
         ContextCompat.startForegroundService(this, Intent(this, MqttService::class.java))
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),

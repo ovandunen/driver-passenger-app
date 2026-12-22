@@ -31,11 +31,17 @@ fun hailBody(passengerId: String, snapshot: RideSnapshot): String {
 fun cancelBody(rideId: String): String =
     """{"type":"ride.state","messageId":${quote("$rideId-cancelled")},"payload":{"rideId":${quote(rideId)},"state":"cancelled","who":"passenger"}}"""
 
-fun paymentBody(rideId: String, method: String, amountKz: Long): String {
+fun paymentBody(
+    rideId: String,
+    method: String,
+    amountKz: Long,
+    driverId: String = "",
+    passengerId: String = "",
+): String {
     val wire = when (method) {
         "MULTICAIXA" -> "REFERENCE"
         "CARD" -> "VISA"
         else -> "CASH"
     }
-    return """{"type":"ride.payment","messageId":${quote("$rideId-$wire")},"payload":{"rideId":${quote(rideId)},"status":"CONFIRMED","method":${quote(wire)},"amountAoa":$amountKz}}"""
+    return """{"type":"ride.payment","messageId":${quote("$rideId-$wire")},"payload":{"rideId":${quote(rideId)},"status":"CONFIRMED","method":${quote(wire)},"amountAoa":$amountKz,"fare":${quote("$amountKz.00")},"driverId":${quote(driverId)},"passengerId":${quote(passengerId)}}}"""
 }

@@ -38,7 +38,7 @@ interface RideRepository {
 }
 
 interface PayRepository {
-    suspend fun charge(rideId: String, token: String, requestId: String): NetworkResult<String>
+    suspend fun charge(rideId: String, token: String, requestId: String, amountKz: Long = 0): NetworkResult<String>
     suspend fun confirmCash(rideId: String, requestId: String): NetworkResult<String>
     suspend fun methods(): List<SavedMethod>
     suspend fun addCard(token: String): NetworkResult<SavedMethod>

@@ -182,7 +182,7 @@ fun ArrivedPhase(plate: String, seconds: Int, vehicle: String, onChat: () -> Uni
             Text("Procure:", color = Ink2, fontSize = 12.sp)
             if (plate.isNotBlank()) PlateBox(plate, large = true)
             Text(vehicle.substringBeforeLast(" · ").ifBlank { vehicle }, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
-            Text("Após 5 min sem embarque: taxa de no-show Kz 1.000", color = Ink3, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 24.dp))
+            Text("Após 5 min sem embarque o motorista pode marcar falta. Não há taxa.", color = Ink3, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 24.dp))
             AppButton("Mensagem ao motorista", onChat, Modifier.padding(top = 16.dp), small = true, fill = false)
         }
     }

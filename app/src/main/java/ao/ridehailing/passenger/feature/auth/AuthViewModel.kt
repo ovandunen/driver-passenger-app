@@ -6,7 +6,7 @@ import ao.ridehailing.passenger.core.copy.Copy
 import ao.ridehailing.passenger.core.data.AuthRepository
 import ao.ridehailing.passenger.core.data.Clock
 import ao.ridehailing.passenger.core.network.NetworkResult
-import ao.ridehailing.passenger.core.phone.AngolanPhone
+import ao.ridehailing.passenger.core.phone.PhoneNumber
 import ao.ridehailing.passenger.core.storage.TokenStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -30,14 +30,12 @@ class AuthViewModel @Inject constructor(
 ) : BaseViewModel<AuthUi>(AuthUi()) {
 
     fun onLocalChanged(raw: String) {
-        val local = AngolanPhone.localDigits(raw)
-        val error = if (local.length > 9) Copy.InvalidPhone else null
-        val kept = local.take(9)
-        setState(currentState.copy(local = kept, formatted = AngolanPhone.format(kept), error = error, step = "phone"))
+        val kept = PhoneNumber.typed(raw)
+        setState(currentState.copy(local = kept, formatted = kept, error = null, step = "phone"))
     }
 
     fun sendOtp() {
-        val phone = AngolanPhone.e164(currentState.local)
+        val phone = PhoneNumber.normalize(currentState.local)
         if (phone == null) {
             setState(currentState.copy(error = Copy.InvalidPhone))
             return
@@ -49,7 +47,7 @@ class AuthViewModel @Inject constructor(
                 )
                 is NetworkResult.Failure -> setState(
                     currentState.copy(
-                        error = if (result.code == "NON_ANGOLAN_PHONE_NOT_SUPPORTED") Copy.ForeignPhone else result.message,
+                        error = result.message,
                     ),
                 )
             }
@@ -57,9 +55,9 @@ class AuthViewModel @Inject constructor(
     }
 
     fun onCodeChanged(raw: String) {
-        val code = raw.filter(Char::isDigit).take(6)
+        val code = raw.filter(Char::isDigit).take(4)
         setState(currentState.copy(code = code))
-        if (code.length == 6) verify(code)
+        if (code.length == 4) verify(code)
     }
 
     fun resend(now: Long) {

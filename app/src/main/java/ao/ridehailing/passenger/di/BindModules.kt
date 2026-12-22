@@ -10,14 +10,8 @@ import ao.ridehailing.passenger.core.data.DevFlags
 import ao.ridehailing.passenger.core.data.HistoryRepository
 import ao.ridehailing.passenger.core.data.HomeRepository
 import ao.ridehailing.passenger.core.data.ImageCompressor
-import ao.ridehailing.passenger.core.data.MockAuth
 import ao.ridehailing.passenger.core.data.MqttChat
-import ao.ridehailing.passenger.core.data.MockHistory
-import ao.ridehailing.passenger.core.data.MockHome
-import ao.ridehailing.passenger.core.data.MockPay
-import ao.ridehailing.passenger.core.data.MockProfile
 import ao.ridehailing.passenger.core.data.MockPromo
-import ao.ridehailing.passenger.core.data.MockRides
 import ao.ridehailing.passenger.core.data.MockSafety
 import ao.ridehailing.passenger.core.data.PayRepository
 import ao.ridehailing.passenger.core.data.ProfileRepository
@@ -70,13 +64,13 @@ object StorageModule {
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
-    @Binds @Singleton abstract fun auth(impl: MockAuth): AuthRepository
-    @Binds @Singleton abstract fun home(impl: MockHome): HomeRepository
-    @Binds @Singleton abstract fun rides(impl: MockRides): RideRepository
-    @Binds @Singleton abstract fun pay(impl: MockPay): PayRepository
+    @Binds @Singleton abstract fun auth(impl: ao.ridehailing.passenger.core.data.RemoteAuth): AuthRepository
+    @Binds @Singleton abstract fun home(impl: ao.ridehailing.passenger.core.data.RemoteHome): HomeRepository
+    @Binds @Singleton abstract fun rides(impl: ao.ridehailing.passenger.core.data.RemoteRides): RideRepository
+    @Binds @Singleton abstract fun pay(impl: ao.ridehailing.passenger.core.data.RemotePay): PayRepository
     @Binds @Singleton abstract fun chat(impl: MqttChat): ChatRepository
-    @Binds @Singleton abstract fun profile(impl: MockProfile): ProfileRepository
-    @Binds @Singleton abstract fun history(impl: MockHistory): HistoryRepository
+    @Binds @Singleton abstract fun profile(impl: ao.ridehailing.passenger.core.data.RemoteProfile): ProfileRepository
+    @Binds @Singleton abstract fun history(impl: ao.ridehailing.passenger.core.data.RemoteHistory): HistoryRepository
     @Binds @Singleton abstract fun promo(impl: MockPromo): PromoRepository
 }
 
@@ -90,4 +84,5 @@ abstract class AdapterModule {
     @Binds @Singleton abstract fun work(impl: AndroidWorkScheduler): WorkScheduler
     @Binds @Singleton abstract fun hail(impl: MqttRideHail): RideHail
     @Binds @Singleton abstract fun payments(impl: MqttPaymentNotice): PaymentNotice
+    @Binds @Singleton abstract fun location(impl: ao.ridehailing.passenger.core.location.AndroidLocationFix): ao.ridehailing.passenger.core.location.LocationFix
 }

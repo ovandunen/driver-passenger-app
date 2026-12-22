@@ -26,6 +26,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -62,6 +63,14 @@ fun HomeScreen(
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val cars by nearby.drivers.collectAsStateWithLifecycle()
+    val location = hiltLocation()
+    LaunchedEffect(location) {
+        while (true) {
+            val fix = location.current()
+            if (fix != null) model.movePickup(fix.lat, fix.lng)
+            kotlinx.coroutines.delay(5_000)
+        }
+    }
     Column(Modifier.fillMaxSize().background(Canvas)) {
         if (state.devBanner) DevBanner()
         SearchBar(state.query, model::onQuery) { model.submit(onRide) }
@@ -201,4 +210,20 @@ private fun RecentRow(place: Place, onClick: () -> Unit) {
             Text("Luanda", color = Ink3, fontSize = 11.sp)
         }
     }
+}
+
+@Composable
+private fun hiltLocation(): ao.ridehailing.passenger.core.location.LocationFix {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as ao.ridehailing.passenger.PassengerApp
+    return dagger.hilt.android.EntryPointAccessors.fromApplication(
+        app,
+        PassengerHomeEntryPoint::class.java,
+    ).location()
+}
+
+@dagger.hilt.EntryPoint
+@dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
+interface PassengerHomeEntryPoint {
+    fun location(): ao.ridehailing.passenger.core.location.LocationFix
 }

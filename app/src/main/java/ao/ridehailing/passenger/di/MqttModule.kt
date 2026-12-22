@@ -38,14 +38,26 @@ object MqttModule {
         bus: MqttMessageBus,
         @AppScope scope: CoroutineScope,
         endpoints: MqttEndpointStore,
+        tokens: ao.ridehailing.passenger.core.storage.TokenStore,
     ): MqttConnectionManager = MqttConnectionManager(
         gateway,
         bus,
         scope,
-        brokerHost = { endpoints.current()?.host.orEmpty() },
-        brokerPort = { endpoints.current()?.port ?: 0 },
-        username = BuildConfig.MQTT_USERNAME,
-        password = BuildConfig.MQTT_PASSWORD,
+        brokerHost = {
+            endpoints.current()?.host ?: ao.ridehailing.passenger.core.mqtt.MqttUrl.host(BuildConfig.MQTT_URL)
+        },
+        brokerPort = {
+            endpoints.current()?.port ?: runCatching {
+                ao.ridehailing.passenger.core.mqtt.MqttUrl.port(BuildConfig.MQTT_URL)
+            }.getOrDefault(0)
+        },
+        tls = { ao.ridehailing.passenger.core.mqtt.MqttUrl.tls(BuildConfig.MQTT_URL) && endpoints.current() == null },
+        username = {
+            BuildConfig.MQTT_USERNAME.ifBlank { tokens.passengerId().orEmpty() }
+        },
+        password = {
+            BuildConfig.MQTT_PASSWORD.ifBlank { tokens.token().orEmpty() }
+        },
         certPin = BuildConfig.MQTT_CERT_PIN,
     )
 }

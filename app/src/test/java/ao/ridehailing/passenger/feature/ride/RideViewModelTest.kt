@@ -106,7 +106,7 @@ class RideRequestViewModelTest {
     }
 
     @Test
-    fun cancelAfterBoardingWindowChargesNoShow() = vmTest {
+    fun cancelAfterBoardingWindowHasNoFee() = vmTest {
         var now = 1_000_000L
         val harness = rideHarness(Clock { now })
         harness.model.request()
@@ -120,7 +120,7 @@ class RideRequestViewModelTest {
         harness.model.apply(arrived)
         harness.model.cancel()
         advanceUntilIdle()
-        assertEquals(1_000L, harness.model.state.value.feeKz)
+        assertEquals(0L, harness.model.state.value.feeKz)
     }
 
     @Test

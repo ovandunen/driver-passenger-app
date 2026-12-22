@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ao.ridehailing.passenger.core.phone.AngolanPhone
+import ao.ridehailing.passenger.core.phone.PhoneNumber
 import ao.ridehailing.passenger.core.ui.AppButton
 import ao.ridehailing.passenger.core.ui.BtnKind
 import ao.ridehailing.passenger.core.ui.FieldLabel
@@ -72,25 +72,23 @@ fun AuthScreen(
                 Modifier.fillMaxWidth().height(52.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).background(Card).border(1.5.dp, Line, androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("🇦🇴  +244", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 8.dp))
-                Box(Modifier.padding(end = 8.dp).size(width = 1.dp, height = 20.dp).background(Line))
                 BasicTextField(
                     value = state.formatted,
                     onValueChange = model::onLocalChanged,
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     textStyle = TextStyle(color = Ink, fontSize = 15.sp),
                     modifier = Modifier.weight(1f),
                     decorationBox = { inner ->
-                        if (state.formatted.isEmpty()) Text("923 456 789", color = Ink3, fontSize = 15.sp)
+                        if (state.formatted.isEmpty()) Text("+244923456789", color = Ink3, fontSize = 15.sp)
                         inner()
                     },
                 )
             }
-            Hint("Apenas números angolanos (+244)")
+            Hint("Número internacional com indicativo")
             state.error?.let { Hint(it, error = true) }
         }
-        AppButton("Continuar", model::sendOtp, Modifier.padding(top = 20.dp), enabled = AngolanPhone.valid(state.local))
+        AppButton("Continuar", model::sendOtp, Modifier.padding(top = 20.dp), enabled = PhoneNumber.normalize(state.local) != null)
         Text(
             "Ao continuar, aceita os Termos e a Política de Privacidade",
             color = Ink3,
@@ -143,9 +141,9 @@ fun OtpScreen(onDone: () -> Unit, onOnboarding: () -> Unit, model: AuthViewModel
             )
         }
         state.error?.let { Hint(it, error = true) }
-        val ready = state.code.length == 6
+        val ready = state.code.length == 4
         AppButton(
-            if (ready) "Verificar" else "Verificar (${state.code.length}/6)",
+            if (ready) "Verificar" else "Verificar (${state.code.length}/4)",
             { if (ready) model.onCodeChanged(state.code) },
             Modifier.padding(top = 24.dp),
             enabled = ready,
