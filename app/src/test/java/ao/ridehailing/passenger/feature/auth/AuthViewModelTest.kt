@@ -14,11 +14,11 @@ import org.junit.jupiter.api.Test
 
 class AuthViewModelTest {
     @Test
-    fun sendOtp_acceptsAngolanMobile() = vmTest {
+    fun sendOtp_acceptsInternationalNumber() = vmTest {
         val auth = ScriptedAuth()
         val tokens = MemoryTokens()
         val model = AuthViewModel(auth, tokens, Clock { 1_000 })
-        model.onLocalChanged("923 000 111")
+        model.onLocalChanged("+244 923 000 111")
         model.sendOtp()
         advanceUntilIdle()
         assertEquals("+244923000111", model.state.value.phone)
@@ -27,34 +27,40 @@ class AuthViewModelTest {
     }
 
     @Test
-    fun sendOtp_rejectsNumberStartingWithOne() = vmTest {
-        val model = AuthViewModel(ScriptedAuth(), MemoryTokens(), Clock { 1_000 })
-        model.onLocalChanged("123456789")
-        model.sendOtp()
-        advanceUntilIdle()
-        assertEquals(Copy.InvalidPhone, model.state.value.error)
-    }
-
-    @Test
-    fun sendOtp_rejectsEightDigits() = vmTest {
-        val model = AuthViewModel(ScriptedAuth(), MemoryTokens(), Clock { 1_000 })
-        model.onLocalChanged("92345678")
-        model.sendOtp()
-        advanceUntilIdle()
-        assertEquals(Copy.InvalidPhone, model.state.value.error)
-    }
-
-    @Test
-    fun sendOtp_rejectsTenDigits() = vmTest {
-        val model = AuthViewModel(ScriptedAuth(), MemoryTokens(), Clock { 1_000 })
-        model.onLocalChanged("9234567890")
-        assertEquals(Copy.InvalidPhone, model.state.value.error)
-    }
-
-    @Test
-    fun sendOtp_rejectsForeignPrefix() = vmTest {
+    fun sendOtp_acceptsForeignCountryCode() = vmTest {
         val model = AuthViewModel(ScriptedAuth(), MemoryTokens(), Clock { 1_000 })
         model.onLocalChanged("+351912345678")
+        model.sendOtp()
+        advanceUntilIdle()
+        assertEquals("+351912345678", model.state.value.phone)
+        assertEquals("otp", model.state.value.step)
+        assertNull(model.state.value.error)
+    }
+
+    @Test
+    fun sendOtp_rejectsNationalOnlyNumber() = vmTest {
+        val model = AuthViewModel(ScriptedAuth(), MemoryTokens(), Clock { 1_000 })
+        model.onLocalChanged("923000111")
+        model.sendOtp()
+        advanceUntilIdle()
+        assertEquals(Copy.InvalidPhone, model.state.value.error)
+    }
+
+    @Test
+    fun sendOtp_rejectsShortNumber() = vmTest {
+        val model = AuthViewModel(ScriptedAuth(), MemoryTokens(), Clock { 1_000 })
+        model.onLocalChanged("+1234567")
+        model.sendOtp()
+        advanceUntilIdle()
+        assertEquals(Copy.InvalidPhone, model.state.value.error)
+    }
+
+    @Test
+    fun sendOtp_rejectsEmptyNumber() = vmTest {
+        val model = AuthViewModel(ScriptedAuth(), MemoryTokens(), Clock { 1_000 })
+        model.onLocalChanged("")
+        model.sendOtp()
+        advanceUntilIdle()
         assertEquals(Copy.InvalidPhone, model.state.value.error)
     }
 
@@ -62,7 +68,7 @@ class AuthViewModelTest {
     fun verifyOtp_successStoresToken() = vmTest {
         val tokens = MemoryTokens()
         val model = AuthViewModel(ScriptedAuth(), tokens, Clock { 1_000 })
-        model.onLocalChanged("923000111")
+        model.onLocalChanged("+244923000111")
         model.sendOtp()
         advanceUntilIdle()
         model.onCodeChanged("1234")
@@ -74,7 +80,7 @@ class AuthViewModelTest {
     @Test
     fun verifyOtp_failureStaysOnCode() = vmTest {
         val model = AuthViewModel(ScriptedAuth(), MemoryTokens(), Clock { 1_000 })
-        model.onLocalChanged("923000111")
+        model.onLocalChanged("+244923000111")
         model.sendOtp()
         advanceUntilIdle()
         model.onCodeChanged("0000")
@@ -88,7 +94,7 @@ class AuthViewModelTest {
         val auth = ScriptedAuth()
         var now = 10_000L
         val model = AuthViewModel(auth, MemoryTokens(), Clock { now })
-        model.onLocalChanged("923000111")
+        model.onLocalChanged("+244923000111")
         model.sendOtp()
         advanceUntilIdle()
         model.resend(now)

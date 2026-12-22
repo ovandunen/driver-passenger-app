@@ -17,8 +17,8 @@
     <string name="trip_done">Viagem concluída</string>
     <string name="submit">Submeter</string>
     <string name="offline_banner">Sem rede — a viagem continua, a tentar reconectar...</string>
-    <string name="invalid_phone">Número angolano inválido. Formato: 9XX XXX XXX</string>
-    <string name="foreign_phone">Apenas números angolanos (+244) são suportados.</string>
+    <string name="invalid_phone">Número inválido. Use o indicativo internacional.</string>
+    <string name="foreign_phone">Número inválido. Use o indicativo internacional.</string>
     <string name="no_drivers">Tente novamente em alguns minutos</string>
     <string name="logout">Terminar sessão</string>
     <string name="add_card">Adicionar cartão</string>

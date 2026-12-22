@@ -1,8 +1,8 @@
 package ao.ridehailing.passenger.core.copy
 
 object Copy {
-    const val InvalidPhone = "Número angolano inválido. Formato: 9XX XXX XXX"
-    const val ForeignPhone = "Apenas números angolanos (+244) são suportados."
+    const val InvalidPhone = "Número inválido. Use o indicativo internacional, por exemplo +244…"
+    const val ForeignPhone = "Número inválido. Use o indicativo internacional, por exemplo +244…"
     const val NoDrivers = "Tente novamente em alguns minutos"
     const val Offline = "Sem rede — a viagem continua, a tentar reconectar..."
     const val DevBanner = "DEV MODE — LOGIN BYPASSED"
